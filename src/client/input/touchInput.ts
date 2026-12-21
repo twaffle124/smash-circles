@@ -1,0 +1,72 @@
+import type { InputFrame } from '../../game-core/types';
+
+export type TouchButtonId = 'left' | 'right' | 'jump' | 'attack' | 'useItem';
+
+/**
+ * 멀티터치 identifier 기반 Map 추적기.
+ * 여러 버튼을 동시에 누르거나 좌측 ◀/▶ 슬라이드 전환을 안전하게 처리합니다.
+ */
+export class TouchInputState {
+  private activeTouches = new Map<number, TouchButtonId>();
+  private jumpEdgeQueued = false;
+
+  setTouch(identifier: number, button: TouchButtonId | null): void {
+    const prev = this.activeTouches.get(identifier);
+    if (button === null) {
+      this.activeTouches.delete(identifier);
+      return;
+    }
+    if (button === 'jump' && prev !== 'jump') {
+      this.jumpEdgeQueued = true;
+    }
+    this.activeTouches.set(identifier, button);
+  }
+
+  clearTouch(identifier: number): void {
+    this.activeTouches.delete(identifier);
+  }
+
+  clearAll(): void {
+    this.activeTouches.clear();
+    this.jumpEdgeQueued = false;
+  }
+
+  isPressed(button: TouchButtonId): boolean {
+    for (const active of this.activeTouches.values()) {
+      if (active === button) return true;
+    }
+    return false;
+  }
+
+  sample(tick: number): InputFrame {
+    const left = this.isPressed('left');
+    const right = this.isPressed('right');
+    const moveX: -1 | 0 | 1 = left === right ? 0 : right ? 1 : -1;
+    const jump = this.isPressed('jump');
+    const jumpPressed = this.jumpEdgeQueued;
+    this.jumpEdgeQueued = false;
+
+    return {
+      tick,
+      moveX,
+      jump,
+      jumpPressed,
+      dropDown: false,
+      attack: this.isPressed('attack'),
+      useItem: this.isPressed('useItem'),
+    };
+  }
+}
+
+export function mergeInputs(a: InputFrame, b: InputFrame): InputFrame {
+  const moveX: -1 | 0 | 1 = b.moveX !== 0 ? b.moveX : a.moveX;
+  return {
+    tick: a.tick,
+    moveX,
+    jump: a.jump || b.jump,
+    jumpPressed: a.jumpPressed || b.jumpPressed,
+    dropDown: a.dropDown || b.dropDown,
+    attack: a.attack || b.attack,
+    useItem: a.useItem || b.useItem,
+  };
+}
