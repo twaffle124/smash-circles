@@ -29,7 +29,7 @@ export function TitleScreen({
           <div className="mascot mascot-p1">•_•</div>
           <div className="mascot mascot-p2">•_•</div>
         </div>
-        <h1 className="title-heading">POTATO SMASH</h1>
+        <h1 className="title-heading">SMASH CIRCLES</h1>
         <p className="title-sub">2D 플랫폼 난투</p>
 
         <div className="title-buttons">
