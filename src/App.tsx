@@ -276,9 +276,16 @@ export function App() {
         </div>
       )}
 
-      {isTouch && activeTouch && hud?.phase === 'playing' && (
-        <TouchControls touchState={activeTouch} />
-      )}
+      {isTouch && activeTouch && hud?.phase === 'playing' && (() => {
+        const me = hud.players.find((p) => p.id === (isOnline ? mySlot : 'p1'));
+        return (
+          <TouchControls
+            touchState={activeTouch}
+            weaponType={me?.weaponType ?? null}
+            itemType={me?.itemType ?? null}
+          />
+        );
+      })()}
 
       {isOnline && connStatus === 'reconnecting' && (
         <div className="result-backdrop" role="dialog" aria-modal="true">

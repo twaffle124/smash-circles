@@ -45,8 +45,6 @@ export function OnlineLobby({
   const canReady = connectedCount >= 2;
   const myDisplayName = nickname.trim() || '나';
   const isHost = mySlot === 'p1';
-  const p2Info = lobby?.slots.p2;
-  const canManageAi = Boolean(isHost && lobby && lobby.status === 'waiting' && (!p2Info?.connected || p2Info.isAi));
 
   return (
     <div className="soft-screen">
@@ -112,7 +110,10 @@ export function OnlineLobby({
                       : '방장'
                     : info.ready
                       ? '준비'
-                      : '전';
+                      : '대기';
+
+                const showSlotAiAdd = isHost && lobby.status === 'waiting' && slot === 'p2' && !info.connected;
+                const showSlotAiRemove = isHost && lobby.status === 'waiting' && slot === 'p2' && Boolean(info.isAi);
 
                 return (
                   <div key={slot} className={`soft-slot-row ${info.connected ? 'is-connected' : ''}`}>
@@ -121,29 +122,27 @@ export function OnlineLobby({
                       <span className="soft-slot-label">{slot.toUpperCase()}</span>
                       <span className="soft-slot-name">{displayName}</span>
                     </div>
-                    {statusText && (
-                      <span className={`soft-ready-text ${info.ready ? 'is-ready' : ''}`}>
-                        {statusText}
-                      </span>
-                    )}
+                    <div className="soft-slot-right">
+                      {showSlotAiAdd && (
+                        <button type="button" className="slot-mini-btn" onClick={onAddAi}>
+                          + AI
+                        </button>
+                      )}
+                      {showSlotAiRemove && (
+                        <button type="button" className="slot-mini-btn" onClick={onRemoveAi}>
+                          ×
+                        </button>
+                      )}
+                      {!showSlotAiAdd && statusText && (
+                        <span className={`soft-ready-text ${info.ready ? 'is-ready' : ''}`}>
+                          {statusText}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
-
-            {canManageAi && (
-              <div className="soft-ai-row">
-                {p2Info?.isAi ? (
-                  <button type="button" className="soft-btn soft-btn-muted soft-btn-sm" onClick={onRemoveAi}>
-                    AI 제거
-                  </button>
-                ) : (
-                  <button type="button" className="soft-btn soft-btn-blue soft-btn-sm soft-btn-full" onClick={onAddAi}>
-                    + AI 추가
-                  </button>
-                )}
-              </div>
-            )}
 
             {lobby.status === 'countdown' && lobby.countdown !== null ? (
               <div className="soft-countdown">시작까지 {lobby.countdown}</div>
