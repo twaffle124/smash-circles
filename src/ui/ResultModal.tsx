@@ -10,9 +10,6 @@ interface ResultModalProps {
 export function ResultModal({
   winnerName,
   subtitle,
-  rematchLabel = '다시 하기',
-  rematchDisabled = false,
-  onRematch,
   onBackToMenu,
 }: ResultModalProps) {
   return (
@@ -24,13 +21,8 @@ export function ResultModal({
         </h2>
         {subtitle && <p className="result-sub">{subtitle}</p>}
         <div className="result-actions">
-          {!rematchDisabled && (
-            <button type="button" className="primary-btn" onClick={onRematch}>
-              {rematchLabel}
-            </button>
-          )}
-          <button type="button" className="secondary-btn" onClick={onBackToMenu}>
-            모드 선택
+          <button type="button" className="primary-btn full-btn" onClick={onBackToMenu}>
+            돌아가기
           </button>
         </div>
       </div>

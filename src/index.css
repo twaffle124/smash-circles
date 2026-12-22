@@ -805,6 +805,24 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
+.install-modal {
+  max-width: 310px;
+  padding: 24px 22px;
+}
+
+.install-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.install-desc {
+  margin: 10px 0 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(31, 30, 27, 0.68);
+}
+
 .result-sub {
   margin-top: 8px;
   font-size: 13px;

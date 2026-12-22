@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { GameMode } from '../game-core/types';
 import { sfx } from '../client/audio/sfx';
+import { InstallButton } from './InstallButton';
 
 interface TitleScreenProps {
   nickname: string;
@@ -9,11 +10,6 @@ interface TitleScreenProps {
   onJoinRoom: (code: string) => void;
   onSelectLocal: (mode: GameMode) => void;
   errorMessage?: string | null;
-}
-
-function canFullscreen(): boolean {
-  if (typeof document === 'undefined') return false;
-  return Boolean(document.documentElement.requestFullscreen);
 }
 
 export function TitleScreen({
@@ -25,26 +21,6 @@ export function TitleScreen({
   errorMessage,
 }: TitleScreenProps) {
   const [joinCode, setJoinCode] = useState('');
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const fullscreenSupported = canFullscreen();
-
-  useEffect(() => {
-    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
-  }, []);
-
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await document.documentElement.requestFullscreen();
-      }
-    } catch {
-      // 미지원 브라우저/거부 시 에러 없이 무시
-    }
-  };
 
   const handleCreate = () => {
     sfx.unlock();
@@ -67,17 +43,7 @@ export function TitleScreen({
   return (
     <div className="soft-screen">
       <div className="soft-card soft-card-title">
-        {fullscreenSupported && (
-          <button
-            type="button"
-            className="card-corner-btn"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? '전체화면 종료' : '전체화면'}
-            title={isFullscreen ? '전체화면 종료' : '전체화면'}
-          >
-            {isFullscreen ? '축소' : '전체화면'}
-          </button>
-        )}
+        <InstallButton />
 
         <div className="soft-col-brand">
           <div className="title-mascots" aria-hidden="true">
