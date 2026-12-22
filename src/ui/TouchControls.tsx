@@ -41,8 +41,8 @@ function WeaponAmmoRing({
           cy={cy}
           r={r}
           fill="none"
-          stroke="currentColor"
-          strokeWidth="3.5"
+          stroke="#E05347"
+          strokeWidth="4.2"
           strokeDasharray={`${dashLen} ${circ}`}
           strokeLinecap="round"
           transform={`rotate(-90 ${cx} ${cy})`}
@@ -67,8 +67,8 @@ function WeaponAmmoRing({
             cy={cy}
             r={r}
             fill="none"
-            stroke={filled ? 'currentColor' : 'rgba(31,30,27,0.18)'}
-            strokeWidth="3.8"
+            stroke={filled ? '#E05347' : 'rgba(31,30,27,0.18)'}
+            strokeWidth="4.2"
             strokeDasharray={`${segLen} ${circ}`}
             strokeLinecap="round"
             transform={`rotate(${startDeg} ${cx} ${cy})`}
