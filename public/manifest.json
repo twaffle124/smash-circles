@@ -1,0 +1,10 @@
+{
+  "name": "Smash Circles",
+  "short_name": "Smash Circles",
+  "description": "동그라미들끼리의 싸움",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#F7F6F2",
+  "theme_color": "#F7F6F2"
+}

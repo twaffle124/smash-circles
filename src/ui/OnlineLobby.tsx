@@ -9,6 +9,8 @@ interface OnlineLobbyProps {
   nickname: string;
   errorMessage: string | null;
   onToggleReady: () => void;
+  onAddAi: () => void;
+  onRemoveAi: () => void;
   onLeaveRoom: () => void;
 }
 
@@ -19,6 +21,8 @@ export function OnlineLobby({
   nickname,
   errorMessage,
   onToggleReady,
+  onAddAi,
+  onRemoveAi,
   onLeaveRoom,
 }: OnlineLobbyProps) {
   const [copied, setCopied] = useState(false);
@@ -40,16 +44,29 @@ export function OnlineLobby({
     : 0;
   const canReady = connectedCount >= 2;
   const myDisplayName = nickname.trim() || '나';
+  const isHost = mySlot === 'p1';
+  const p2Info = lobby?.slots.p2;
+  const canManageAi = Boolean(isHost && lobby && lobby.status === 'waiting' && (!p2Info?.connected || p2Info.isAi));
 
   return (
     <div className="soft-screen">
       <div className="soft-card">
+        <button
+          type="button"
+          className="card-close-btn"
+          onClick={onLeaveRoom}
+          aria-label="방 나가기"
+          title="방 나가기"
+        >
+          ×
+        </button>
+
         <div className="title-mascots" aria-hidden="true">
           <div className="mascot mascot-p1">•_•</div>
           <div className="mascot mascot-p2">•_•</div>
         </div>
         <h2 className="soft-title soft-title-sm">SMASH CIRCLES</h2>
-        <p className="soft-subtitle">2D 플랫폼 난투</p>
+        <p className="soft-subtitle">동그라미들끼리의 싸움</p>
 
         {errorMessage && (
           <div className="soft-error" role="alert">
@@ -80,12 +97,22 @@ export function OnlineLobby({
                 const info = lobby.slots[slot];
                 const isMe = mySlot === slot;
                 const displayName = !info.connected
-                  ? '대기'
+                  ? '-'
                   : info.isAi
                     ? 'AI'
                     : isMe
                       ? myDisplayName
                       : '상대';
+
+                const statusText = !info.connected
+                  ? ''
+                  : slot === 'p1'
+                    ? info.ready
+                      ? '준비 완료'
+                      : '방장'
+                    : info.ready
+                      ? '준비'
+                      : '전';
 
                 return (
                   <div key={slot} className={`soft-slot-row ${info.connected ? 'is-connected' : ''}`}>
@@ -94,13 +121,29 @@ export function OnlineLobby({
                       <span className="soft-slot-label">{slot.toUpperCase()}</span>
                       <span className="soft-slot-name">{displayName}</span>
                     </div>
-                    <span className={`soft-ready-text ${info.ready ? 'is-ready' : ''}`}>
-                      {info.connected ? (info.ready ? '준비' : '전') : '-'}
-                    </span>
+                    {statusText && (
+                      <span className={`soft-ready-text ${info.ready ? 'is-ready' : ''}`}>
+                        {statusText}
+                      </span>
+                    )}
                   </div>
                 );
               })}
             </div>
+
+            {canManageAi && (
+              <div className="soft-ai-row">
+                {p2Info?.isAi ? (
+                  <button type="button" className="soft-btn soft-btn-muted soft-btn-sm" onClick={onRemoveAi}>
+                    AI 제거
+                  </button>
+                ) : (
+                  <button type="button" className="soft-btn soft-btn-blue soft-btn-sm soft-btn-full" onClick={onAddAi}>
+                    + AI 추가
+                  </button>
+                )}
+              </div>
+            )}
 
             {lobby.status === 'countdown' && lobby.countdown !== null ? (
               <div className="soft-countdown">시작까지 {lobby.countdown}</div>
@@ -120,12 +163,6 @@ export function OnlineLobby({
             )}
           </>
         )}
-
-        <div className="soft-sub-links">
-          <button type="button" className="soft-link" onClick={onLeaveRoom}>
-            나가기
-          </button>
-        </div>
       </div>
     </div>
   );

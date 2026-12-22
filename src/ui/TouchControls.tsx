@@ -101,14 +101,14 @@ export function TouchControls({ touchState }: TouchControlsProps) {
           className={`touch-btn touch-arc-btn touch-btn-item ${pressed.useItem ? 'is-active' : ''}`}
           {...bindAction('useItem')}
         >
-          템
+          아이템
         </button>
         <button
           type="button"
           className={`touch-btn touch-arc-btn touch-btn-weapon ${pressed.attack ? 'is-active' : ''}`}
           {...bindAction('attack')}
         >
-          무기
+          공격
         </button>
         <button
           type="button"

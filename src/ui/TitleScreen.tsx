@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { GameMode } from '../game-core/types';
 import { sfx } from '../client/audio/sfx';
 
@@ -11,6 +11,11 @@ interface TitleScreenProps {
   errorMessage?: string | null;
 }
 
+function canFullscreen(): boolean {
+  if (typeof document === 'undefined') return false;
+  return Boolean(document.documentElement.requestFullscreen);
+}
+
 export function TitleScreen({
   nickname,
   onNicknameChange,
@@ -20,6 +25,26 @@ export function TitleScreen({
   errorMessage,
 }: TitleScreenProps) {
   const [joinCode, setJoinCode] = useState('');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreenSupported = canFullscreen();
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      // 미지원 브라우저/거부 시 에러 없이 무시
+    }
+  };
 
   const handleCreate = () => {
     sfx.unlock();
@@ -42,13 +67,25 @@ export function TitleScreen({
   return (
     <div className="soft-screen">
       <div className="soft-card soft-card-title">
+        {fullscreenSupported && (
+          <button
+            type="button"
+            className="card-corner-btn"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? '전체화면 종료' : '전체화면'}
+            title={isFullscreen ? '전체화면 종료' : '전체화면'}
+          >
+            {isFullscreen ? '축소' : '전체화면'}
+          </button>
+        )}
+
         <div className="soft-col-brand">
           <div className="title-mascots" aria-hidden="true">
             <div className="mascot mascot-p1">•_•</div>
             <div className="mascot mascot-p2">•_•</div>
           </div>
           <h1 className="soft-title">SMASH CIRCLES</h1>
-          <p className="soft-subtitle">2D 플랫폼 난투</p>
+          <p className="soft-subtitle">동그라미들끼리의 싸움</p>
 
           {errorMessage && (
             <div className="soft-error" role="alert">
@@ -57,7 +94,11 @@ export function TitleScreen({
           )}
 
           <div className="soft-field">
+            <label className="soft-label" htmlFor="nickname-input">
+              닉네임
+            </label>
             <input
+              id="nickname-input"
               type="text"
               className="soft-input"
               value={nickname}
@@ -89,7 +130,7 @@ export function TitleScreen({
               onChange={(e) =>
                 setJoinCode(e.target.value.replace(/\D/g, '').slice(0, 4))
               }
-              placeholder="코드 4자리"
+              placeholder="코드를 입력하세요."
               maxLength={4}
               autoComplete="off"
               spellCheck={false}
@@ -104,21 +145,13 @@ export function TitleScreen({
             </button>
           </form>
 
-          <div className="soft-sub-links">
+          <div className="soft-sub-links soft-pc-only">
             <button
               type="button"
               className="soft-link"
               onClick={() => handleLocal('local2p')}
             >
               로컬 2P
-            </button>
-            <span className="soft-dot">·</span>
-            <button
-              type="button"
-              className="soft-link"
-              onClick={() => handleLocal('ai')}
-            >
-              1P vs AI
             </button>
           </div>
         </div>

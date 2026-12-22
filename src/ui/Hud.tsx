@@ -31,12 +31,12 @@ export function Hud({ hud, rttMs }: HudProps) {
 
   return (
     <header className={`hud ${isCompact ? 'hud-multi' : ''}`} aria-label="게임 상태">
-      {isCompact && (
-        <div className="hud-center hud-center-top">
-          <div className="hud-timer">{formatTime(hud.elapsedSeconds)}</div>
-          {typeof rttMs === 'number' && <span className="ping-pill">{rttMs}ms</span>}
+      <div className="hud-top-bar">
+        <div className="hud-timer-pill">
+          <span className="hud-timer-text">{formatTime(hud.elapsedSeconds)}</span>
+          {typeof rttMs === 'number' && <span className="hud-ping-inline">{rttMs}ms</span>}
         </div>
-      )}
+      </div>
 
       <div className={isCompact ? 'hud-multi-row' : 'hud-duo-row'}>
         {hud.players.map((p, idx) => {
@@ -44,8 +44,7 @@ export function Hud({ hud, rttMs }: HudProps) {
           return (
             <div
               key={p.id}
-              className={`hud-card ${isCompact ? 'hud-card-compact' : ''} ${isRight ? 'hud-card-right' : ''}`}
-              style={{ borderColor: p.accentColor }}
+              className={`hud-overlay-player ${isCompact ? 'hud-overlay-compact' : ''} ${isRight ? 'is-right' : ''}`}
             >
               <div className="hud-top">
                 <span className="hud-name" style={{ color: p.accentColor }}>
@@ -64,23 +63,18 @@ export function Hud({ hud, rttMs }: HudProps) {
                   ))}
                 </div>
               </div>
-              <div className="hud-percent">{p.percent}%</div>
+              <div className="hud-percent" style={{ color: p.accentColor }}>
+                {p.percent}%
+              </div>
               <div className={`hud-slots ${isRight ? 'hud-slots-right' : ''}`}>
-                <span className="slot-tag">
+                <span className="slot-chip">
                   {p.weaponType ? `${WEAPON_LABELS[p.weaponType]} ${p.weaponAmmo}` : '주먹'}
                 </span>
-                {p.itemType && <span className="slot-tag slot-item">{ITEM_LABELS[p.itemType]}</span>}
+                {p.itemType && <span className="slot-chip slot-item">{ITEM_LABELS[p.itemType]}</span>}
               </div>
             </div>
           );
         })}
-
-        {!isCompact && (
-          <div className="hud-center hud-center-mid">
-            <div className="hud-timer">{formatTime(hud.elapsedSeconds)}</div>
-            {typeof rttMs === 'number' && <span className="ping-pill">{rttMs}ms</span>}
-          </div>
-        )}
       </div>
     </header>
   );
