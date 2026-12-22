@@ -1088,7 +1088,8 @@ body,
   grid-template-rows: repeat(3, 46px);
   gap: 2px;
   margin-left: 14px;
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .dpad-btn {
@@ -1096,7 +1097,7 @@ body,
   height: 46px;
   border-radius: 12px;
   font-size: 16px;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .dpad-up {
@@ -1167,6 +1168,7 @@ body,
   position: relative;
   width: 162px;
   height: 150px;
+  margin-right: 16px;
   pointer-events: none;
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { TouchButtonId, TouchInputState } from '../client/input/touchInput';
 import { sfx } from '../client/audio/sfx';
 
@@ -76,6 +76,7 @@ function ItemIcon({ type }: { type: string }) {
 }
 
 export function TouchControls({ touchState, weaponType, itemType }: TouchControlsProps) {
+  const dpadRef = useRef<HTMLDivElement | null>(null);
   const [pressed, setPressed] = useState<Record<TouchButtonId, boolean>>({
     left: false,
     right: false,
@@ -96,6 +97,40 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
       attack: touchState.isPressed('attack'),
       useItem: touchState.isPressed('useItem'),
     });
+  };
+
+  const resolveDpadDir = (clientX: number, clientY: number): TouchButtonId | null => {
+    const el = dpadRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    // 중앙 데드존
+    if (Math.hypot(dx, dy) < 10) return null;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      return dx < 0 ? 'left' : 'right';
+    }
+    return dy < 0 ? 'up' : 'down';
+  };
+
+  const handleDpadTouch = (e: React.TouchEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    sfx.unlock();
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      touchState.setTouch(t.identifier, resolveDpadDir(t.clientX, t.clientY));
+    }
+    syncVisuals();
+  };
+
+  const handleDpadEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      touchState.clearTouch(e.changedTouches[i].identifier);
+    }
+    syncVisuals();
   };
 
   const bindAction = (button: TouchButtonId) => ({
@@ -125,40 +160,20 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
 
   return (
     <div className="touch-controls" aria-label="터치 조작">
-      {/* 좌측 하단: 4방향 십자패드 (상/하/좌/우 + 방향 공격/하강) */}
-      <div className="touch-dpad" aria-label="방향 패드">
-        <button
-          type="button"
-          className={`touch-btn dpad-btn dpad-up ${pressed.up ? 'is-active' : ''}`}
-          aria-label="위"
-          {...bindAction('up')}
-        >
-          ▲
-        </button>
-        <button
-          type="button"
-          className={`touch-btn dpad-btn dpad-left ${pressed.left ? 'is-active' : ''}`}
-          aria-label="왼쪽"
-          {...bindAction('left')}
-        >
-          ◀
-        </button>
-        <button
-          type="button"
-          className={`touch-btn dpad-btn dpad-right ${pressed.right ? 'is-active' : ''}`}
-          aria-label="오른쪽"
-          {...bindAction('right')}
-        >
-          ▶
-        </button>
-        <button
-          type="button"
-          className={`touch-btn dpad-btn dpad-down ${pressed.down ? 'is-active' : ''}`}
-          aria-label="아래"
-          {...bindAction('down')}
-        >
-          ▼
-        </button>
+      {/* 좌측 하단: 4방향 십자패드 (누른 채 슬라이드 방향 전환 지원) */}
+      <div
+        ref={dpadRef}
+        className="touch-dpad"
+        aria-label="방향 패드"
+        onTouchStart={handleDpadTouch}
+        onTouchMove={handleDpadTouch}
+        onTouchEnd={handleDpadEnd}
+        onTouchCancel={handleDpadEnd}
+      >
+        <div className={`touch-btn dpad-btn dpad-up ${pressed.up ? 'is-active' : ''}`}>▲</div>
+        <div className={`touch-btn dpad-btn dpad-left ${pressed.left ? 'is-active' : ''}`}>◀</div>
+        <div className={`touch-btn dpad-btn dpad-right ${pressed.right ? 'is-active' : ''}`}>▶</div>
+        <div className={`touch-btn dpad-btn dpad-down ${pressed.down ? 'is-active' : ''}`}>▼</div>
       </div>
 
       {/* 우측 하단: 신발 아이콘 점프 + 아치형 공격 / 아이템 */}
