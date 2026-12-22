@@ -3,25 +3,21 @@ import type { ClientMessage, ServerMessage } from './protocol';
 import { SmashRoom } from './room';
 
 const PORT = Number(process.env.PORT || 8787);
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CODE_LENGTH = 5;
+const CODE_LENGTH = 4;
 
 const rooms = new Map<string, SmashRoom>();
 let clientCounter = 0;
 
 function generateRoomCode(): string {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    let code = '';
-    for (let i = 0; i < CODE_LENGTH; i++) {
-      code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-    }
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
     if (!rooms.has(code)) return code;
   }
-  return `${Date.now().toString(36).slice(-5).toUpperCase()}`;
+  return String(Math.floor(1000 + (Date.now() % 9000)));
 }
 
 function normalizeCode(raw: string): string {
-  return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return raw.trim().replace(/\D/g, '').slice(0, CODE_LENGTH);
 }
 
 function send(ws: WebSocket, msg: ServerMessage): void {
@@ -76,11 +72,11 @@ wss.on('connection', (ws) => {
 
     if (msg.type === 'join_room') {
       const code = normalizeCode(msg.code || '');
-      if (code.length < 4 || code.length > 6) {
+      if (code.length !== 4) {
         send(ws, {
           type: 'room_error',
           code: 'INVALID_CODE',
-          message: '방 코드는 4~6자리 영문/숫자여야 합니다.',
+          message: '방 코드는 4자리 숫자여야 합니다.',
         });
         return;
       }
@@ -118,6 +114,10 @@ wss.on('connection', (ws) => {
 
     if (msg.type === 'set_ready') {
       currentRoom.handleSetReady(clientId, msg.ready);
+    } else if (msg.type === 'add_ai') {
+      currentRoom.handleAddAi();
+    } else if (msg.type === 'remove_ai') {
+      currentRoom.handleRemoveAi();
     } else if (msg.type === 'input') {
       currentRoom.handleInput(clientId, msg.seq, msg.input);
     } else if (msg.type === 'rematch') {

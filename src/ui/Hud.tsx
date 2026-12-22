@@ -25,7 +25,7 @@ function formatTime(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function Hud({ hud, muted, onToggleMute, rttMs }: HudProps) {
+export function Hud({ hud, rttMs }: HudProps) {
   const [p1, p2] = hud.players;
   if (!p1 || !p2) return null;
 
@@ -60,17 +60,7 @@ export function Hud({ hud, muted, onToggleMute, rttMs }: HudProps) {
 
       <div className="hud-center">
         <div className="hud-timer">{formatTime(hud.elapsedSeconds)}</div>
-        <div className="hud-controls-row">
-          <button
-            type="button"
-            className="mute-btn"
-            onClick={onToggleMute}
-            aria-label={muted ? '음소거 해제' : '음소거'}
-          >
-            {muted ? '음소거' : '소리 ON'}
-          </button>
-          {typeof rttMs === 'number' && <span className="ping-pill">{rttMs}ms</span>}
-        </div>
+        {typeof rttMs === 'number' && <span className="ping-pill">{rttMs}ms</span>}
       </div>
 
       <div className="hud-card hud-card-right" style={{ borderColor: p2.accentColor }}>

@@ -62,9 +62,9 @@ export function drawPlayer(
     ctx.restore();
   }
 
-  // 감자/콩알 몸통
-  const bodyW = r * 1.04;
-  const bodyH = r * 1.0;
+  // 감자/콩알 -> 완벽한 원형 몸통
+  const bodyW = r;
+  const bodyH = r;
 
   ctx.beginPath();
   ctx.ellipse(0, 0, bodyW, bodyH, 0, 0, Math.PI * 2);
