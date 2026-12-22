@@ -23,6 +23,22 @@ export function App() {
   const [localMode, setLocalMode] = useState<GameMode>('local2p');
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [muted, setMuted] = useState(() => sfx.isMuted());
+  const [nickname, setNickname] = useState(() => {
+    try {
+      return localStorage.getItem('smash_nickname') || '플레이어';
+    } catch {
+      return '플레이어';
+    }
+  });
+
+  const handleNicknameChange = (name: string) => {
+    setNickname(name);
+    try {
+      localStorage.setItem('smash_nickname', name);
+    } catch {
+      // ignore
+    }
+  };
 
   // 온라인 상태
   const [connStatus, setConnStatus] = useState<ConnectionStatus>('disconnected');
@@ -158,7 +174,7 @@ export function App() {
     return transportRef.current;
   };
 
-  const enterOnlineLobby = () => {
+  const enterOnlineCreate = () => {
     setOnlineError(null);
     setDisconnectNotice(null);
     setLobby(null);
@@ -166,6 +182,18 @@ export function App() {
     setScreen('online_lobby');
     const t = ensureTransport();
     t.connect();
+    t.createRoom();
+  };
+
+  const enterOnlineJoin = (code: string) => {
+    setOnlineError(null);
+    setDisconnectNotice(null);
+    setLobby(null);
+    setMySlot(null);
+    setScreen('online_lobby');
+    const t = ensureTransport();
+    t.connect();
+    t.joinRoom(code);
   };
 
   const exitOnlineToTitle = () => {
@@ -186,13 +214,16 @@ export function App() {
     return (
       <div className="app-root">
         <TitleScreen
-          onSelectMode={(mode) => {
+          nickname={nickname}
+          onNicknameChange={handleNicknameChange}
+          onCreateRoom={enterOnlineCreate}
+          onJoinRoom={enterOnlineJoin}
+          onSelectLocal={(mode) => {
             setLocalMode(mode);
             setHud(null);
             setScreen('local');
           }}
-          onSelectOnline={enterOnlineLobby}
-          isTouch={isTouch}
+          errorMessage={onlineError}
         />
         {shouldShowRotate && <RotateOverlay />}
       </div>
@@ -204,30 +235,16 @@ export function App() {
       <div className="app-root">
         <OnlineLobby
           connectionStatus={connStatus}
-          rttMs={rttMs}
           lobby={lobby}
           mySlot={mySlot}
+          nickname={nickname}
           errorMessage={onlineError}
-          onCreateRoom={() => {
-            setOnlineError(null);
-            ensureTransport().createRoom();
-          }}
-          onJoinRoom={(code) => {
-            setOnlineError(null);
-            ensureTransport().joinRoom(code);
-          }}
           onToggleReady={() => {
             if (!lobby || !mySlot) return;
             const current = lobby.slots[mySlot].ready;
             ensureTransport().setReady(!current);
           }}
-          onLeaveRoom={() => {
-            ensureTransport().leaveRoom();
-            setLobby(null);
-            setMySlot(null);
-            setOnlineError(null);
-          }}
-          onBackToTitle={exitOnlineToTitle}
+          onLeaveRoom={exitOnlineToTitle}
         />
         {shouldShowRotate && <RotateOverlay />}
       </div>
