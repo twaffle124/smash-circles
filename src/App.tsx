@@ -10,7 +10,7 @@ import type { LobbyState, PlayerSlot } from '../server/protocol';
 import { sfx } from './client/audio/sfx';
 import { useDeviceState } from './utils/device';
 import { Hud } from './ui/Hud';
-import { TouchControls } from './ui/TouchControls';
+import { ItemIcon, TouchControls, WeaponAmmoRing, WeaponIcon } from './ui/TouchControls';
 import { RotateOverlay } from './ui/RotateOverlay';
 import { TitleScreen } from './ui/TitleScreen';
 import { OnlineLobby } from './ui/OnlineLobby';
@@ -311,6 +311,32 @@ export function App() {
             weaponMaxAmmo={me?.weaponMaxAmmo ?? 0}
             itemType={me?.itemType ?? null}
           />
+        );
+      })()}
+
+      {!isTouch && hud?.phase === 'playing' && (() => {
+        const me = hud.players.find((p) => p.id === (isOnline ? mySlot : 'p1'));
+        if (!me || (!me.weaponType && !me.itemType)) return null;
+        return (
+          <div className="pc-loadout-dock" aria-label="내 무기 및 아이템">
+            {me.itemType && (
+              <div className="pc-loadout-slot" title="아이템">
+                <ItemIcon type={me.itemType} />
+              </div>
+            )}
+            {me.weaponType && (
+              <div className="pc-loadout-slot" title="무기">
+                {me.weaponMaxAmmo > 0 && (
+                  <WeaponAmmoRing
+                    weaponType={me.weaponType}
+                    ammo={me.weaponAmmo}
+                    maxAmmo={me.weaponMaxAmmo}
+                  />
+                )}
+                <WeaponIcon type={me.weaponType} />
+              </div>
+            )}
+          </div>
         );
       })()}
 

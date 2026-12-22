@@ -1360,6 +1360,30 @@ body,
   font-weight: 800;
 }
 
+.pc-loadout-dock {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.pc-loadout-slot {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: rgba(247, 246, 242, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+
 /* PC (non-coarse)에서는 터치 UI를 CSS 차원에서도 보장 숨김 */
 @media (pointer: fine) and (hover: hover) {
   .touch-controls {

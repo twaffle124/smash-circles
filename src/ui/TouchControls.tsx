@@ -15,7 +15,7 @@ interface TouchControlsProps {
  * - 야구방망이(3칸), 새총(5칸): 사용 횟수만큼 균등 분할, 쓸 때마다 1칸씩 소모
  * - 드라이기(3초): 연속 원형 게이지로 감소
  */
-function WeaponAmmoRing({
+export function WeaponAmmoRing({
   weaponType,
   ammo,
   maxAmmo,
@@ -91,7 +91,7 @@ function ShoeIcon() {
   );
 }
 
-function WeaponIcon({ type }: { type: string }) {
+export function WeaponIcon({ type }: { type: string }) {
   if (type === 'bat') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
@@ -148,7 +148,7 @@ function WeaponIcon({ type }: { type: string }) {
   return null;
 }
 
-function ItemIcon({ type }: { type: string }) {
+export function ItemIcon({ type }: { type: string }) {
   if (type === 'banana') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
