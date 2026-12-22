@@ -338,7 +338,9 @@ export function App() {
           }}
           onBackToMenu={() => {
             if (isOnline) {
-              exitOnlineToTitle();
+              setHud(null);
+              setDisconnectNotice(null);
+              setScreen('online_lobby');
             } else {
               setHud(null);
               setScreen('title');

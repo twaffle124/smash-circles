@@ -146,7 +146,13 @@ export function OnlineLobby({
               </div>
 
               {lobby.status === 'countdown' && lobby.countdown !== null ? (
-                <div className="soft-countdown">시작까지 {lobby.countdown}</div>
+                <button
+                  type="button"
+                  className="soft-btn soft-btn-dark"
+                  onClick={onToggleReady}
+                >
+                  시작까지 {lobby.countdown} · 취소
+                </button>
               ) : (
                 <button
                   type="button"
