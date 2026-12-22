@@ -7,19 +7,23 @@ export type TouchButtonId = 'left' | 'right' | 'up' | 'down' | 'jump' | 'attack'
  * 4방향 패드(상/하/좌/우)와 점프/공격/아이템 동시 입력을 안전하게 처리합니다.
  */
 export class TouchInputState {
-  private activeTouches = new Map<number, TouchButtonId>();
+  private activeTouches = new Map<number, TouchButtonId[]>();
   private jumpEdgeQueued = false;
 
   setTouch(identifier: number, button: TouchButtonId | null): void {
-    const prev = this.activeTouches.get(identifier);
-    if (button === null) {
+    this.setTouchMulti(identifier, button ? [button] : []);
+  }
+
+  setTouchMulti(identifier: number, buttons: TouchButtonId[]): void {
+    const prev = this.activeTouches.get(identifier) ?? [];
+    if (buttons.length === 0) {
       this.activeTouches.delete(identifier);
       return;
     }
-    if (button === 'jump' && prev !== 'jump') {
+    if (buttons.includes('jump') && !prev.includes('jump')) {
       this.jumpEdgeQueued = true;
     }
-    this.activeTouches.set(identifier, button);
+    this.activeTouches.set(identifier, buttons);
   }
 
   clearTouch(identifier: number): void {
@@ -33,7 +37,7 @@ export class TouchInputState {
 
   isPressed(button: TouchButtonId): boolean {
     for (const active of this.activeTouches.values()) {
-      if (active === button) return true;
+      if (active.includes(button)) return true;
     }
     return false;
   }

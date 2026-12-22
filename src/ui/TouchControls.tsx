@@ -176,20 +176,25 @@ export function TouchControls({
     });
   };
 
-  const resolveDpadDir = (clientX: number, clientY: number): TouchButtonId | null => {
+  // 8방향(대각선 허용) 판정: 달리면서 ▲+공격, ▼+공격이 자연스럽게 연결됨
+  const resolveDpadDirs = (clientX: number, clientY: number): TouchButtonId[] => {
     const el = dpadRef.current;
-    if (!el) return null;
+    if (!el) return [];
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const dx = clientX - cx;
     const dy = clientY - cy;
-    // 중앙 데드존
-    if (Math.hypot(dx, dy) < 10) return null;
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      return dx < 0 ? 'left' : 'right';
-    }
-    return dy < 0 ? 'up' : 'down';
+    const dist = Math.hypot(dx, dy);
+    if (dist < 10) return [];
+
+    const dirs: TouchButtonId[] = [];
+    const threshold = dist * 0.42;
+    if (dx < -threshold) dirs.push('left');
+    else if (dx > threshold) dirs.push('right');
+    if (dy < -threshold) dirs.push('up');
+    else if (dy > threshold) dirs.push('down');
+    return dirs;
   };
 
   const handleDpadTouch = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -197,7 +202,7 @@ export function TouchControls({
     sfx.unlock();
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
-      touchState.setTouch(t.identifier, resolveDpadDir(t.clientX, t.clientY));
+      touchState.setTouchMulti(t.identifier, resolveDpadDirs(t.clientX, t.clientY));
     }
     syncVisuals();
   };
