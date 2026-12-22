@@ -1086,6 +1086,7 @@ body,
   display: flex;
   gap: 8px;
   padding: 2px;
+  margin-left: 16px;
   pointer-events: auto;
   touch-action: none;
 }

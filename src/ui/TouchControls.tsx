@@ -65,6 +65,7 @@ function ItemIcon({ type }: { type: string }) {
 
 export function TouchControls({ touchState, weaponType, itemType }: TouchControlsProps) {
   const moveZoneRef = useRef<HTMLDivElement | null>(null);
+  const moveStartYRef = useRef<Map<number, number>>(new Map());
   const [pressed, setPressed] = useState<Record<TouchButtonId, boolean>>({
     left: false,
     right: false,
@@ -96,9 +97,20 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
   const handleMoveTouch = (e: React.TouchEvent<HTMLDivElement>) => {
     e.preventDefault();
     sfx.unlock();
+    let anyDrop = false;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
+      if (!moveStartYRef.current.has(t.identifier)) {
+        moveStartYRef.current.set(t.identifier, t.clientY);
+      }
+      const startY = moveStartYRef.current.get(t.identifier) ?? t.clientY;
+      if (t.clientY - startY >= 20) {
+        anyDrop = true;
+      }
       touchState.setTouch(t.identifier, resolveMoveDir(t.clientX));
+    }
+    if (anyDrop) {
+      touchState.setDropDown(true);
     }
     syncVisuals();
   };
@@ -106,7 +118,12 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
   const handleMoveEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     e.preventDefault();
     for (let i = 0; i < e.changedTouches.length; i++) {
-      touchState.clearTouch(e.changedTouches[i].identifier);
+      const id = e.changedTouches[i].identifier;
+      touchState.clearTouch(id);
+      moveStartYRef.current.delete(id);
+    }
+    if (moveStartYRef.current.size === 0) {
+      touchState.setDropDown(false);
     }
     syncVisuals();
   };

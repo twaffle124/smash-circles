@@ -9,6 +9,11 @@ export type TouchButtonId = 'left' | 'right' | 'jump' | 'attack' | 'useItem';
 export class TouchInputState {
   private activeTouches = new Map<number, TouchButtonId>();
   private jumpEdgeQueued = false;
+  private dropDownActive = false;
+
+  setDropDown(active: boolean): void {
+    this.dropDownActive = active;
+  }
 
   setTouch(identifier: number, button: TouchButtonId | null): void {
     const prev = this.activeTouches.get(identifier);
@@ -29,6 +34,7 @@ export class TouchInputState {
   clearAll(): void {
     this.activeTouches.clear();
     this.jumpEdgeQueued = false;
+    this.dropDownActive = false;
   }
 
   isPressed(button: TouchButtonId): boolean {
@@ -51,7 +57,7 @@ export class TouchInputState {
       moveX,
       jump,
       jumpPressed,
-      dropDown: false,
+      dropDown: this.dropDownActive,
       attack: this.isPressed('attack'),
       useItem: this.isPressed('useItem'),
     };
