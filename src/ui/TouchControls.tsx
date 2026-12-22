@@ -95,47 +95,53 @@ function WeaponIcon({ type }: { type: string }) {
   if (type === 'bat') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <path d="M5 19l11-11a2.2 2.2 0 1 1 3 3L8 22z" fill="#D9B382" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  if (type === 'slingshot') {
-    return (
-      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <path d="M12 20v-7m0 0L7 6m5 7l5-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  if (type === 'watergun') {
-    return (
-      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <rect x="4" y="8" width="14" height="6" rx="2" fill="#5BA3D0" stroke="currentColor" strokeWidth="1.6" />
-        <rect x="7" y="14" width="4" height="5" rx="1" fill="#8EC5E8" stroke="currentColor" strokeWidth="1.4" />
-        <circle cx="20" cy="11" r="1.8" fill="#5BA3D0" />
-      </svg>
-    );
-  }
-  if (type === 'broom') {
-    return (
-      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <path d="M5 19l9-9" stroke="#8C6239" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M12 8l4-4 4 4-4 4z" fill="#E6C27A" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M5 19L16.5 4.5a2.4 2.4 0 0 1 3.4 3.4L7 20z" fill="#C8925A" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M4.8 18.2l2 2" stroke="#1F1E1B" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
     );
   }
   if (type === 'balloon_sword') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <path d="M6 18l10-10a3 3 0 1 1 4 4L10 22z" fill="#F29A8C" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        <rect x="3" y="10" width="5" height="4" rx="2" fill="#F29A8C" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="9.5" cy="9" r="2.2" fill="#F4DA6B" stroke="currentColor" strokeWidth="1.3" />
+        <circle cx="9.5" cy="15" r="2.2" fill="#F4DA6B" stroke="currentColor" strokeWidth="1.3" />
+        <rect x="11" y="9" width="10.5" height="6" rx="3" fill="#FF6B8A" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  if (type === 'slingshot') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <path d="M12 20v-7m0 0L7 6m5 7l5-7" fill="none" stroke="#7A5438" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7.5 7Q12 11 16.5 7" fill="none" stroke="#E05347" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+  if (type === 'watergun') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <rect x="3.5" y="8" width="13.5" height="6" rx="2" fill="#5BA3D0" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="6.5" y="14" width="4" height="5.5" rx="1" fill="#8EC5E8" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="20" cy="11" r="2" fill="#5BA3D0" />
+      </svg>
+    );
+  }
+  if (type === 'broom') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <path d="M4.5 19.5l9.5-9.5" stroke="#8C6239" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M11 8l5-4 4 4-4 5z" fill="#E6C27A" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M14 11l3-3M12.5 9.5l3-3" stroke="#8C6239" strokeWidth="1.1" />
       </svg>
     );
   }
   if (type === 'dryer') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <rect x="4" y="7" width="12" height="7" rx="2.5" fill="currentColor" />
-        <rect x="7" y="13" width="4" height="6" rx="1" fill="currentColor" />
-        <path d="M18 8h3M18 11h2M18 14h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <rect x="3.5" y="7" width="12.5" height="7" rx="2.5" fill="#55544E" stroke="currentColor" strokeWidth="1.4" />
+        <rect x="6.5" y="13.5" width="4" height="6" rx="1" fill="#55544E" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M18 8h3M18 11h2M18 14h3" stroke="#5BA3D0" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     );
   }
@@ -146,48 +152,50 @@ function ItemIcon({ type }: { type: string }) {
   if (type === 'banana') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <path d="M12 5c4 3 7 8 7 13-3-2-5-2-7-1-2-1-4-1-7 1 0-5 3-10 7-13z" fill="#F2D04E" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M12 5c4 3 7 8 7 13-3-2-5-2-7-1-2-1-4-1-7 1 0-5 3-10 7-13z" fill="#F2D04E" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
       </svg>
     );
   }
   if (type === 'bomb') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <circle cx="11" cy="14" r="6" fill="currentColor" />
-        <path d="M14 9l3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="18.5" cy="4.5" r="2" fill="#E05347" />
+        <circle cx="11" cy="14" r="6" fill="#2C2B27" />
+        <path d="M14 9l3-3" stroke="#7A5438" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="18.5" cy="4.5" r="2.2" fill="#E05347" />
       </svg>
     );
   }
   if (type === 'umbrella') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <path d="M4 12a8 8 0 0 1 16 0z" fill="#8EC5E8" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        <path d="M12 12v6a2 2 0 0 1-4 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M3.5 12.5a8.5 8.5 0 0 1 17 0z" fill="#8EC5E8" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M12 4v14a2 2 0 0 1-4 0" fill="none" stroke="#6E4F35" strokeWidth="1.9" strokeLinecap="round" />
       </svg>
     );
   }
   if (type === 'glue') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <ellipse cx="12" cy="15" rx="7" ry="4" fill="#F4DA6B" stroke="currentColor" strokeWidth="1.8" />
-        <rect x="9" y="6" width="6" height="8" rx="1.5" fill="#F7F6F2" stroke="currentColor" strokeWidth="1.6" />
+        {/* 흔히 아는 초록색 몸통 + 노란 뚜껑 + 노란 하단 딱풀 */}
+        <rect x="8.5" y="3" width="7" height="3.5" rx="1" fill="#F4DA6B" stroke="currentColor" strokeWidth="1.3" />
+        <rect x="8" y="6.5" width="8" height="10.5" rx="1" fill="#4CAF50" stroke="currentColor" strokeWidth="1.4" />
+        <rect x="7.5" y="17" width="9" height="4" rx="1.2" fill="#E5C23E" stroke="currentColor" strokeWidth="1.4" />
       </svg>
     );
   }
   if (type === 'bubble') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <circle cx="12" cy="12" r="7" fill="rgba(142,197,232,0.5)" stroke="#5BA3D0" strokeWidth="2" />
-        <circle cx="9.5" cy="9.5" r="2" fill="#FFFFFF" />
+        <circle cx="12" cy="12" r="7.2" fill="rgba(142,197,232,0.45)" stroke="#5BA3D0" strokeWidth="2" />
+        <circle cx="9.2" cy="9.2" r="2.1" fill="#FFFFFF" />
       </svg>
     );
   }
   if (type === 'mushroom') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
-        <path d="M5 13a7 7 0 0 1 14 0z" fill="#E05347" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        <rect x="9" y="13" width="6" height="6" rx="1.5" fill="#F7F6F2" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M4.5 13a7.5 7.5 0 0 1 15 0z" fill="#E05347" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        <rect x="9" y="13" width="6" height="6" rx="1.5" fill="#F7F6F2" stroke="currentColor" strokeWidth="1.6" />
       </svg>
     );
   }

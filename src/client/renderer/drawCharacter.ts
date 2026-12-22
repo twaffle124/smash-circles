@@ -120,18 +120,36 @@ export function drawPlayer(
   // 무기/공격 비주얼
   drawHeldWeaponOrAttack(ctx, player, r);
 
-  // 우산 방어막 (정면)
+  // 우산 방어막 (정면: 실제 우산 모양 — 돔 캐노피 + 살대 + 손잡이)
   if (player.umbrellaTimer > 0) {
+    const dir = player.facing;
     ctx.save();
-    ctx.translate(player.facing * (r + 12), 0);
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.95, player.facing === 1 ? -Math.PI * 0.48 : Math.PI * 0.52, player.facing === 1 ? Math.PI * 0.48 : Math.PI * 1.48);
-    ctx.strokeStyle = '#5BA3D0';
-    ctx.lineWidth = 6;
+    ctx.translate(dir * (r + 12), 0);
+    // 우산 손잡이/막대
+    ctx.strokeStyle = '#6E4F35';
+    ctx.lineWidth = 3.2;
     ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-dir * 18, 2);
+    ctx.lineTo(dir * 6, 0);
     ctx.stroke();
+    // 우산 갓 (정면 향해 펼친 돔)
+    ctx.fillStyle = '#8EC5E8';
     ctx.strokeStyle = INK_COLOR;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    if (dir === 1) {
+      ctx.arc(-4, 0, r * 0.92, -Math.PI * 0.5, Math.PI * 0.5);
+    } else {
+      ctx.arc(4, 0, r * 0.92, Math.PI * 0.5, Math.PI * 1.5);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // 우산 꼭지
+    ctx.beginPath();
+    ctx.moveTo(dir * (r * 0.92 - 4), 0);
+    ctx.lineTo(dir * (r * 0.92 + 4), 0);
     ctx.stroke();
     ctx.restore();
   }

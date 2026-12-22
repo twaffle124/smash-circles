@@ -220,6 +220,9 @@ export class GameController {
         this.accumulator -= FIXED_DT;
       }
       this.emitHud();
+    } else if (this.state.phase === 'ended') {
+      // 경기 종료 후에도 카메라 흔들림/파티클이 자연스럽게 멈추도록 업데이트
+      this.renderer.effects.update(rawDt);
     }
 
     const alpha = this.state.phase === 'playing' ? this.accumulator / FIXED_DT : 1;

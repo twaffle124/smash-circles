@@ -22,6 +22,7 @@ export function App() {
   const [screen, setScreen] = useState<AppScreen>('title');
   const [localMode, setLocalMode] = useState<GameMode>('local2p');
   const [localSlots, setLocalSlots] = useState<PlayerSlot[]>(['p1', 'p2']);
+  const [returnToLobby, setReturnToLobby] = useState(false);
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [muted, setMuted] = useState(() => sfx.isMuted());
   const [nickname, setNickname] = useState(() => {
@@ -255,13 +256,14 @@ export function App() {
               (s) => lobby.slots[s].connected && (s === mySlot || lobby.slots[s].isAi),
             );
             if (!otherHumans && activeAiSlots.length >= 2) {
-              transportRef.current?.leaveRoom();
+              setReturnToLobby(true);
               setLocalSlots(activeAiSlots);
               setLocalMode('ai');
               setHud(null);
               setScreen('local');
               return;
             }
+            setReturnToLobby(false);
             const current = lobby.slots[mySlot].ready;
             ensureTransport().setReady(!current);
           }}
@@ -349,9 +351,10 @@ export function App() {
             }
           }}
           onBackToMenu={() => {
-            if (isOnline) {
+            if (isOnline || returnToLobby) {
               setHud(null);
               setDisconnectNotice(null);
+              setReturnToLobby(false);
               setScreen('online_lobby');
             } else {
               setHud(null);

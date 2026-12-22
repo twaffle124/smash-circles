@@ -355,6 +355,9 @@ export function updatePlayerWeaponsAndItems(
         player.attackCooldown = ATTACK_STATS.broom.cooldown;
         player.attackHitIds = [];
         player.weapon.ammo -= 1;
+        // 바라보는 방향으로 나가는 대시 공격
+        player.vel.x = player.facing * 620;
+        player.vel.y = Math.min(player.vel.y, -70);
         state.events.push({ kind: 'punch', x: player.pos.x + player.facing * 42, y: player.pos.y });
         if (player.weapon.ammo <= 0) {
           player.weapon = null;
