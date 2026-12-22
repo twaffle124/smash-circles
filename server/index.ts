@@ -94,7 +94,7 @@ wss.on('connection', (ws) => {
         send(ws, {
           type: 'room_error',
           code: 'ROOM_FULL',
-          message: '정원(2명)이 가득 찬 방입니다.',
+          message: '정원(4명)이 가득 찬 방입니다.',
         });
         return;
       }

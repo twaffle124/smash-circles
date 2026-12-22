@@ -35,7 +35,10 @@ export function OnlineLobby({
   };
 
   const myInfo = lobby && mySlot ? lobby.slots[mySlot] : null;
-  const bothConnected = Boolean(lobby?.slots.p1.connected && lobby?.slots.p2.connected);
+  const connectedCount = lobby
+    ? (['p1', 'p2', 'p3', 'p4'] as const).filter((s) => lobby.slots[s].connected).length
+    : 0;
+  const canReady = connectedCount >= 2;
   const myDisplayName = nickname.trim() || '나';
 
   return (
@@ -72,27 +75,27 @@ export function OnlineLobby({
               </button>
             </div>
 
-            <div className="soft-slot-list">
-              {(['p1', 'p2'] as const).map((slot) => {
+            <div className="soft-slot-list soft-slot-grid">
+              {(['p1', 'p2', 'p3', 'p4'] as const).map((slot) => {
                 const info = lobby.slots[slot];
                 const isMe = mySlot === slot;
                 const displayName = !info.connected
-                  ? '대기 중'
+                  ? '대기'
                   : info.isAi
                     ? 'AI'
                     : isMe
                       ? myDisplayName
-                      : '상대방';
+                      : '상대';
 
                 return (
                   <div key={slot} className={`soft-slot-row ${info.connected ? 'is-connected' : ''}`}>
                     <div className="soft-slot-left">
                       <span className={`soft-slot-dot soft-slot-dot-${slot}`} />
-                      <span className="soft-slot-label">{slot === 'p1' ? '1P' : '2P'}</span>
+                      <span className="soft-slot-label">{slot.toUpperCase()}</span>
                       <span className="soft-slot-name">{displayName}</span>
                     </div>
                     <span className={`soft-ready-text ${info.ready ? 'is-ready' : ''}`}>
-                      {info.connected ? (info.ready ? '준비 완료' : '준비 전') : '-'}
+                      {info.connected ? (info.ready ? '준비' : '전') : '-'}
                     </span>
                   </div>
                 );
@@ -106,10 +109,10 @@ export function OnlineLobby({
                 type="button"
                 className={`soft-btn ${myInfo?.ready ? 'soft-btn-muted' : 'soft-btn-dark'}`}
                 onClick={onToggleReady}
-                disabled={!bothConnected}
+                disabled={!canReady}
               >
-                {!bothConnected
-                  ? '상대방 대기 중'
+                {!canReady
+                  ? '상대방 대기 중 (2~4인)'
                   : myInfo?.ready
                     ? '준비 취소'
                     : '준비 완료'}

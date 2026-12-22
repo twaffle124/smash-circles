@@ -3,8 +3,10 @@
   --ink: #1f1e1b;
   --ink-soft: rgba(31, 30, 27, 0.58);
   --surface: rgba(247, 246, 242, 0.88);
-  --p1: #8ec5e8;
-  --p2: #f29a8c;
+  --p1: #f29a8c; /* 코랄/빨강 */
+  --p2: #8ec5e8; /* 하늘/파랑 */
+  --p3: #f4da6b; /* 노랑 */
+  --p4: #98d8a6; /* 연두 */
 }
 
 * {
@@ -351,6 +353,20 @@ body,
   border-radius: 50%;
 }
 
+.soft-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.soft-slot-dot-p3 {
+  background: var(--p3);
+}
+
+.soft-slot-dot-p4 {
+  background: var(--p4);
+}
+
 .soft-slot-dot-p1 {
   background: var(--p1);
 }
@@ -540,6 +556,48 @@ body,
   justify-content: space-between;
   pointer-events: none;
   z-index: 10;
+}
+
+.hud-multi {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-duo-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+.hud-center-mid {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hud-multi-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.hud-card-compact {
+  min-width: 96px;
+  padding: 6px 8px;
+}
+
+.hud-card-compact .hud-percent {
+  font-size: 20px;
+}
+
+.hud-card-compact .stock-dot {
+  width: 9px;
+  height: 9px;
 }
 
 .hud-card {

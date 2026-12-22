@@ -1,6 +1,6 @@
 import type { GameEvent, GameState, InputFrame } from '../src/game-core/types';
 
-export type PlayerSlot = 'p1' | 'p2';
+export type PlayerSlot = 'p1' | 'p2' | 'p3' | 'p4';
 
 export type RoomStatus =
   | 'waiting'
@@ -14,6 +14,7 @@ export interface LobbySlotInfo {
   connected: boolean;
   ready: boolean;
   rematchWanted: boolean;
+  isAi?: boolean;
 }
 
 export interface LobbyState {
@@ -33,6 +34,8 @@ export type ClientMessage =
   | { type: 'create_room' }
   | { type: 'join_room'; code: string }
   | { type: 'set_ready'; ready: boolean }
+  | { type: 'add_ai' }
+  | { type: 'remove_ai' }
   | { type: 'input'; seq: number; input: InputFrame }
   | { type: 'rematch' }
   | { type: 'leave_room' }

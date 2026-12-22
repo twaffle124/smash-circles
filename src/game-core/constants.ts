@@ -9,10 +9,26 @@ export const MAX_FRAME_DT = 0.05;
 export const BACKGROUND_COLOR = '#F7F6F2';
 export const INK_COLOR = '#1F1E1B';
 
-export const PLAYER_1_COLOR = '#8EC5E8'; // 연한 하늘색
-export const PLAYER_1_ACCENT = '#5BA3D0';
-export const PLAYER_2_COLOR = '#F29A8C'; // 연한 코랄색
-export const PLAYER_2_ACCENT = '#D96B5B';
+export const PLAYER_1_COLOR = '#F29A8C'; // 1P 코랄
+export const PLAYER_1_ACCENT = '#D96B5B';
+export const PLAYER_2_COLOR = '#8EC5E8'; // 2P 하늘
+export const PLAYER_2_ACCENT = '#5BA3D0';
+export const PLAYER_3_COLOR = '#F4DA6B'; // 3P 노랑
+export const PLAYER_3_ACCENT = '#C9A62A';
+export const PLAYER_4_COLOR = '#98D8A6'; // 4P 연두
+export const PLAYER_4_ACCENT = '#58A86C';
+
+export const PLAYER_SLOTS = ['p1', 'p2', 'p3', 'p4'] as const;
+
+export const PLAYER_COLORS: Record<
+  (typeof PLAYER_SLOTS)[number],
+  { name: string; color: string; accent: string; spawnX: number; facing: -1 | 1 }
+> = {
+  p1: { name: '1P', color: PLAYER_1_COLOR, accent: PLAYER_1_ACCENT, spawnX: 330, facing: 1 },
+  p2: { name: '2P', color: PLAYER_2_COLOR, accent: PLAYER_2_ACCENT, spawnX: 950, facing: -1 },
+  p3: { name: '3P', color: PLAYER_3_COLOR, accent: PLAYER_3_ACCENT, spawnX: 520, facing: 1 },
+  p4: { name: '4P', color: PLAYER_4_COLOR, accent: PLAYER_4_ACCENT, spawnX: 760, facing: -1 },
+};
 
 // 블라스트존: 1280x720 바깥 여유 경계
 export const BLAST_ZONE: BlastZone = {

@@ -2,11 +2,9 @@ import type { GameMode, GameState, PlayerState } from './types';
 import {
   CRATE_FIRST_SPAWN,
   INITIAL_STOCKS,
-  PLAYER_1_ACCENT,
-  PLAYER_1_COLOR,
-  PLAYER_2_ACCENT,
-  PLAYER_2_COLOR,
   PLAYER_BASE_RADIUS,
+  PLAYER_COLORS,
+  PLAYER_SLOTS,
 } from './constants';
 import { createStagePlatforms } from './map';
 
@@ -66,8 +64,26 @@ function createPlayer(
   };
 }
 
-export function createInitialState(mode: GameMode, seed: number): GameState {
+export function createInitialState(
+  mode: GameMode,
+  seed: number,
+  activeSlots: ReadonlyArray<(typeof PLAYER_SLOTS)[number]> = ['p1', 'p2'],
+): GameState {
   const safeSeed = seed >>> 0 || 123456789;
+  const players: PlayerState[] = activeSlots.map((slot) => {
+    const cfg = PLAYER_COLORS[slot];
+    const displayName = mode === 'ai' && slot === 'p2' ? 'AI' : cfg.name;
+    return createPlayer(
+      slot,
+      displayName,
+      cfg.color,
+      cfg.accent,
+      cfg.spawnX,
+      480,
+      cfg.facing,
+    );
+  });
+
   return {
     tick: 0,
     elapsedTime: 0,
@@ -78,10 +94,7 @@ export function createInitialState(mode: GameMode, seed: number): GameState {
     hitstopTimer: 0,
     winnerId: null,
 
-    players: [
-      createPlayer('p1', '1P', PLAYER_1_COLOR, PLAYER_1_ACCENT, 420, 480, 1),
-      createPlayer('p2', mode === 'ai' ? 'AI' : '2P', PLAYER_2_COLOR, PLAYER_2_ACCENT, 860, 480, -1),
-    ],
+    players,
     crates: [],
     objects: [],
     platforms: createStagePlatforms(),
