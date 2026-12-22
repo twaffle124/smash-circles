@@ -104,13 +104,9 @@ export function OnlineLobby({
 
                 const statusText = !info.connected
                   ? ''
-                  : slot === 'p1'
-                    ? info.ready
-                      ? '준비 완료'
-                      : '방장'
-                    : info.ready
-                      ? '준비'
-                      : '대기';
+                  : info.ready
+                    ? '준비'
+                    : '대기';
 
                 const showSlotAiAdd = isHost && lobby.status === 'waiting' && slot === 'p2' && !info.connected;
                 const showSlotAiRemove = isHost && lobby.status === 'waiting' && slot === 'p2' && Boolean(info.isAi);

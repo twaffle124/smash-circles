@@ -241,6 +241,17 @@ export function App() {
           errorMessage={onlineError}
           onToggleReady={() => {
             if (!lobby || !mySlot) return;
+            // 상대가 AI만 있을 때는 원격 서버 없이 로컬 game-core로 즉시 실행 (0ms 지연)
+            const otherHumans = (['p1', 'p2', 'p3', 'p4'] as const).some(
+              (s) => s !== mySlot && lobby.slots[s].connected && !lobby.slots[s].isAi,
+            );
+            if (!otherHumans && lobby.slots.p2.isAi) {
+              transportRef.current?.leaveRoom();
+              setLocalMode('ai');
+              setHud(null);
+              setScreen('local');
+              return;
+            }
             const current = lobby.slots[mySlot].ready;
             ensureTransport().setReady(!current);
           }}

@@ -19,8 +19,8 @@ interface PendingInput {
 }
 
 const BASE_INTERP_DELAY_MS = 105;
-const MIN_INTERP_DELAY_MS = 95;
-const MAX_INTERP_DELAY_MS = 180;
+const MIN_INTERP_DELAY_MS = 100;
+const MAX_INTERP_DELAY_MS = 160;
 const MAX_SNAPSHOTS = 16;
 const TELEPORT_SNAP_DIST = 250; // 리스폰/KO 등 급격한 이동은 즉시 스냅
 const RECONCILE_DEADZONE_PX = 3; // 3px 미만 미세 오차 무시
