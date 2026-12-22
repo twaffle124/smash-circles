@@ -57,12 +57,12 @@ export class SmashRoom extends Server<Env> {
   private simTimer: ReturnType<typeof setInterval> | null = null;
   private state: GameState | null = null;
   private activeSlots: PlayerSlot[] = [];
-  private hasAi = false;
+  private aiSlots = new Set<PlayerSlot>();
   private pendingEvents: GameEvent[] = [];
   private ticksSinceBroadcast = 0;
 
   onConnect(conn: Connection): void {
-    const slot = PLAYER_SLOTS.find((s) => !this.clients.has(s)) ?? null;
+    const slot = PLAYER_SLOTS.find((s) => !this.clients.has(s) && !this.aiSlots.has(s)) ?? null;
     if (!slot || this.clients.size >= MAX_PLAYERS) {
       this.send(conn, {
         type: 'room_error',
@@ -73,9 +73,7 @@ export class SmashRoom extends Server<Env> {
       return;
     }
 
-    if (slot === 'p2' && this.hasAi) {
-      this.hasAi = false;
-    }
+    this.aiSlots.delete(slot);
 
     this.clients.set(slot, {
       id: conn.id,
@@ -131,9 +129,9 @@ export class SmashRoom extends Server<Env> {
         this.broadcastMsg({ type: 'lobby_update', lobby: this.getLobbyState() });
       }
     } else if (msg.type === 'add_ai') {
-      this.handleAddAi();
+      this.handleAddAi(msg.slot);
     } else if (msg.type === 'remove_ai') {
-      this.handleRemoveAi();
+      this.handleRemoveAi(msg.slot);
     } else if (msg.type === 'input') {
       this.handleInput(conn.id, msg.seq, msg.input);
     } else if (msg.type === 'rematch') {
@@ -205,15 +203,25 @@ export class SmashRoom extends Server<Env> {
     }
   }
 
-  private handleAddAi(): void {
-    if (this.status !== 'waiting' || this.clients.has('p2')) return;
-    this.hasAi = true;
+  private handleAddAi(requestedSlot?: PlayerSlot): void {
+    if (this.status !== 'waiting') return;
+    const slot =
+      requestedSlot && !this.clients.has(requestedSlot) && !this.aiSlots.has(requestedSlot)
+        ? requestedSlot
+        : PLAYER_SLOTS.find((s) => s !== 'p1' && !this.clients.has(s) && !this.aiSlots.has(s));
+    if (!slot) return;
+    this.aiSlots.add(slot);
     this.broadcastMsg({ type: 'lobby_update', lobby: this.getLobbyState() });
   }
 
-  private handleRemoveAi(): void {
-    if (!this.hasAi) return;
-    this.hasAi = false;
+  private handleRemoveAi(requestedSlot?: PlayerSlot): void {
+    if (this.aiSlots.size === 0) return;
+    if (requestedSlot) {
+      this.aiSlots.delete(requestedSlot);
+    } else {
+      const last = Array.from(this.aiSlots).pop();
+      if (last) this.aiSlots.delete(last);
+    }
     if (this.status === 'countdown') {
       this.cancelCountdown();
       this.status = 'waiting';
@@ -257,7 +265,7 @@ export class SmashRoom extends Server<Env> {
   }
 
   private allReadyToStart(): boolean {
-    const total = this.clients.size + (this.hasAi && !this.clients.has('p2') ? 1 : 0);
+    const total = this.clients.size + this.aiSlots.size;
     if (total < 2) return false;
     return Array.from(this.clients.values()).every((c) => c.ready);
   }
@@ -292,7 +300,7 @@ export class SmashRoom extends Server<Env> {
     this.stopSimulation();
     const seed = Math.floor(Math.random() * 0xffffffff);
     this.activeSlots = PLAYER_SLOTS.filter(
-      (s): s is PlayerSlot => this.clients.has(s) || (s === 'p2' && this.hasAi),
+      (s): s is PlayerSlot => this.clients.has(s) || this.aiSlots.has(s),
     );
     this.state = createInitialState('local2p', seed, this.activeSlots);
     this.pendingEvents = [];
@@ -318,8 +326,8 @@ export class SmashRoom extends Server<Env> {
 
     const inputs: Record<string, InputFrame> = {};
     for (const slot of this.activeSlots) {
-      if (slot === 'p2' && this.hasAi && !this.clients.has('p2')) {
-        inputs[slot] = computeAiInput(this.state, 'p2');
+      if (this.aiSlots.has(slot) && !this.clients.has(slot)) {
+        inputs[slot] = computeAiInput(this.state, slot);
         continue;
       }
       const c = this.clients.get(slot);
@@ -398,7 +406,7 @@ export class SmashRoom extends Server<Env> {
     const slots = {} as LobbyState['slots'];
     for (const slot of PLAYER_SLOTS) {
       const c = this.clients.get(slot);
-      const isAi = slot === 'p2' && this.hasAi && !c;
+      const isAi = this.aiSlots.has(slot) && !c;
       slots[slot] = {
         slot,
         connected: Boolean(c) || isAi,

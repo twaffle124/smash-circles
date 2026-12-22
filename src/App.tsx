@@ -254,8 +254,8 @@ export function App() {
             const current = lobby.slots[mySlot].ready;
             ensureTransport().setReady(!current);
           }}
-          onAddAi={() => ensureTransport().addAi()}
-          onRemoveAi={() => ensureTransport().removeAi()}
+          onAddAi={(slot) => ensureTransport().addAi(slot)}
+          onRemoveAi={(slot) => ensureTransport().removeAi(slot)}
           onLeaveRoom={exitOnlineToTitle}
         />
         {shouldShowRotate && <RotateOverlay />}

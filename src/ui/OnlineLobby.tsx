@@ -9,8 +9,8 @@ interface OnlineLobbyProps {
   nickname: string;
   errorMessage: string | null;
   onToggleReady: () => void;
-  onAddAi: () => void;
-  onRemoveAi: () => void;
+  onAddAi: (slot: PlayerSlot) => void;
+  onRemoveAi: (slot: PlayerSlot) => void;
   onLeaveRoom: () => void;
 }
 
@@ -96,9 +96,10 @@ export function OnlineLobby({
           ) : (
             <>
               <div className="soft-slot-list soft-slot-grid">
-                {(['p1', 'p2', 'p3', 'p4'] as const).map((slot) => {
+                {(['p1', 'p2', 'p3', 'p4'] as const).map((slot, idx, allSlots) => {
                   const info = lobby.slots[slot];
                   const isMe = mySlot === slot;
+                  const prevConnected = idx === 0 ? true : lobby.slots[allSlots[idx - 1]].connected;
                   const displayName = !info.connected
                     ? '-'
                     : info.isAi
@@ -113,8 +114,16 @@ export function OnlineLobby({
                       ? '준비'
                       : '대기';
 
-                  const showSlotAiAdd = isHost && lobby.status === 'waiting' && slot === 'p2' && !info.connected;
-                  const showSlotAiRemove = isHost && lobby.status === 'waiting' && slot === 'p2' && Boolean(info.isAi);
+                  const showSlotAiAdd =
+                    isHost &&
+                    lobby.status === 'waiting' &&
+                    slot !== 'p1' &&
+                    !info.connected &&
+                    prevConnected;
+                  const showSlotAiRemove =
+                    isHost &&
+                    lobby.status === 'waiting' &&
+                    Boolean(info.isAi);
 
                   return (
                     <div key={slot} className={`soft-slot-row ${info.connected ? 'is-connected' : ''}`}>
@@ -125,12 +134,12 @@ export function OnlineLobby({
                       </div>
                       <div className="soft-slot-right">
                         {showSlotAiAdd && (
-                          <button type="button" className="slot-mini-btn" onClick={onAddAi}>
+                          <button type="button" className="slot-mini-btn" onClick={() => onAddAi(slot)}>
                             + AI
                           </button>
                         )}
                         {showSlotAiRemove && (
-                          <button type="button" className="slot-mini-btn" onClick={onRemoveAi}>
+                          <button type="button" className="slot-mini-btn" onClick={() => onRemoveAi(slot)}>
                             ×
                           </button>
                         )}

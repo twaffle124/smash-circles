@@ -1,6 +1,7 @@
 import type { InputFrame } from '../../game-core/types';
 import type {
   ClientMessage,
+  PlayerSlot,
   ServerMessage,
 } from '../../../server/protocol';
 
@@ -171,12 +172,12 @@ export class OnlineTransport {
     this.send({ type: 'set_name', name });
   }
 
-  addAi(): void {
-    this.send({ type: 'add_ai' });
+  addAi(slot?: PlayerSlot): void {
+    this.send({ type: 'add_ai', slot });
   }
 
-  removeAi(): void {
-    this.send({ type: 'remove_ai' });
+  removeAi(slot?: PlayerSlot): void {
+    this.send({ type: 'remove_ai', slot });
   }
 
   sendInput(seq: number, input: InputFrame): void {

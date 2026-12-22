@@ -36,8 +36,8 @@ export type ClientMessage =
   | { type: 'join_room'; code: string }
   | { type: 'set_ready'; ready: boolean }
   | { type: 'set_name'; name: string }
-  | { type: 'add_ai' }
-  | { type: 'remove_ai' }
+  | { type: 'add_ai'; slot?: PlayerSlot }
+  | { type: 'remove_ai'; slot?: PlayerSlot }
   | { type: 'input'; seq: number; input: InputFrame }
   | { type: 'rematch' }
   | { type: 'leave_room' }
