@@ -18,8 +18,14 @@ interface PendingInput {
   input: InputFrame;
 }
 
-const INTERP_DELAY_MS = 55;
-const MAX_SNAPSHOTS = 10;
+const BASE_INTERP_DELAY_MS = 105;
+const MIN_INTERP_DELAY_MS = 95;
+const MAX_INTERP_DELAY_MS = 180;
+const MAX_SNAPSHOTS = 16;
+const TELEPORT_SNAP_DIST = 250; // 리스폰/KO 등 급격한 이동은 즉시 스냅
+const RECONCILE_DEADZONE_PX = 3; // 3px 미만 미세 오차 무시
+const RECONCILE_SNAP_PX = 90; // 90px 이상 오차(강한 넉백/리스폰)는 즉시 스냅
+const RECONCILE_BLEND = 0.25; // 부드러운 수렴 비율 (25%)
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -38,8 +44,8 @@ function clonePlayer(p: PlayerState): PlayerState {
 
 /**
  * 클라이언트 동기화 매니저:
- * - 상대 플레이어/상자/투사체: 서버 스냅샷 버퍼 기반 보간(Interpolation)
- * - 내 플레이어(mySlot): 경량 클라이언트 예측(Prediction) + 서버 스냅샷 수신 시 부드러운 보정(Reconciliation)
+ * - 상대 플레이어/상자/투사체: 타임스탬프 버퍼 기반 유동 보간(Interpolation) + 250px 이상 즉시 스냅
+ * - 내 플레이어(mySlot): 경량 클라이언트 예측(Prediction) + lastProcessedSeq 기반 부드러운 보정(Reconciliation)
  */
 export class NetworkSync {
   private mySlot: PlayerSlot;
@@ -47,6 +53,9 @@ export class NetworkSync {
   private pendingInputs: PendingInput[] = [];
   private predictedMe: PlayerState | null = null;
   private latestState: GameState | null = null;
+  private interpDelayMs = BASE_INTERP_DELAY_MS;
+  private visualOffsetX = 0;
+  private visualOffsetY = 0;
 
   constructor(mySlot: PlayerSlot) {
     this.mySlot = mySlot;
@@ -62,12 +71,26 @@ export class NetworkSync {
     ];
     this.pendingInputs = [];
     this.latestState = initialState;
+    this.interpDelayMs = BASE_INTERP_DELAY_MS;
+    this.visualOffsetX = 0;
+    this.visualOffsetY = 0;
     const me = initialState.players.find((p) => p.id === this.mySlot);
     this.predictedMe = me ? clonePlayer(me) : null;
   }
 
   /**
-   * 내 플레이어 입력에 대한 경량 로컬 예측 실행
+   * 핑(RTT)에 따라 보간 지연을 95ms~180ms 범위에서 유동 조정
+   */
+  updateRtt(rttMs: number): void {
+    const target = Math.max(
+      MIN_INTERP_DELAY_MS,
+      Math.min(MAX_INTERP_DELAY_MS, Math.round(BASE_INTERP_DELAY_MS + rttMs * 0.25)),
+    );
+    this.interpDelayMs = lerp(this.interpDelayMs, target, 0.2);
+  }
+
+  /**
+   * 내 플레이어 입력에 대한 경량 로컬 예측 실행 + 시각적 오프셋 감쇠
    */
   applyLocalInput(seq: number, input: InputFrame): void {
     if (!this.predictedMe || !this.latestState || !this.predictedMe.alive) return;
@@ -81,15 +104,21 @@ export class NetworkSync {
     applyPlayerMovement(this.predictedMe, input, FIXED_DT);
     resolvePlayerPlatforms(this.predictedMe, this.latestState.platforms);
     updatePlayerAnimState(this.predictedMe, FIXED_DT);
+
+    // 시각적 보정 오프셋을 매 프레임 부드럽게 0으로 감쇠
+    this.visualOffsetX *= 0.78;
+    this.visualOffsetY *= 0.78;
+    if (Math.abs(this.visualOffsetX) < 0.25) this.visualOffsetX = 0;
+    if (Math.abs(this.visualOffsetY) < 0.25) this.visualOffsetY = 0;
   }
 
   /**
-   * 서버 스냅샷 수신 및 내 캐릭터 Reconciliation
+   * 서버 스냅샷 수신 및 내 캐릭터 Smooth Reconciliation
    */
   pushSnapshot(
     serverTick: number,
     state: GameState,
-    ackSeq: Record<PlayerSlot, number>,
+    lastProcessedSeqMap: Record<PlayerSlot, number>,
   ): void {
     const now = performance.now();
     this.latestState = state;
@@ -98,13 +127,13 @@ export class NetworkSync {
       this.snapshots.shift();
     }
 
-    const myAck = ackSeq[this.mySlot] ?? 0;
+    const myAck = lastProcessedSeqMap[this.mySlot] ?? 0;
     this.pendingInputs = this.pendingInputs.filter((p) => p.seq > myAck);
 
     const authMe = state.players.find((p) => p.id === this.mySlot);
     if (!authMe) return;
 
-    // 서버 권위 상태에서 미확인 입력만 재적용하여 목표 예측 상태 계산
+    // 서버 권위 상태에서 아직 서버에 반영되지 않은 입력만 재적용
     const reconciled = clonePlayer(authMe);
     if (reconciled.alive && state.phase === 'playing') {
       for (const pending of this.pendingInputs) {
@@ -115,19 +144,31 @@ export class NetworkSync {
 
     if (!this.predictedMe || !this.predictedMe.alive || !reconciled.alive) {
       this.predictedMe = reconciled;
+      this.visualOffsetX = 0;
+      this.visualOffsetY = 0;
       return;
     }
 
-    // 작은 위치 오차(< 55px)는 부드럽게 보정, 큰 변동(넉백/리스폰/KO)은 즉시 스냅
-    const err = Math.hypot(
-      reconciled.pos.x - this.predictedMe.pos.x,
-      reconciled.pos.y - this.predictedMe.pos.y,
-    );
-    if (err > 55 || reconciled.hitstunTimer > 0) {
+    const dx = reconciled.pos.x - this.predictedMe.pos.x;
+    const dy = reconciled.pos.y - this.predictedMe.pos.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < RECONCILE_DEADZONE_PX) {
+      // 미세 떨림 방지: 무시
+      return;
+    }
+
+    if (dist >= RECONCILE_SNAP_PX || reconciled.hitstunTimer > 0) {
+      // 강한 넉백, 리스폰 등 큰 변화: 즉시 스냅
       this.predictedMe = reconciled;
+      this.visualOffsetX = 0;
+      this.visualOffsetY = 0;
     } else {
-      const blendX = lerp(this.predictedMe.pos.x, reconciled.pos.x, 0.35);
-      const blendY = lerp(this.predictedMe.pos.y, reconciled.pos.y, 0.35);
+      // 3px <= dist < 90px: 25%씩 부드럽게 수렴 + 시각적 오프셋 보정
+      const blendX = lerp(this.predictedMe.pos.x, reconciled.pos.x, RECONCILE_BLEND);
+      const blendY = lerp(this.predictedMe.pos.y, reconciled.pos.y, RECONCILE_BLEND);
+      this.visualOffsetX += this.predictedMe.pos.x - blendX;
+      this.visualOffsetY += this.predictedMe.pos.y - blendY;
       this.predictedMe = {
         ...reconciled,
         pos: { x: blendX, y: blendY },
@@ -147,7 +188,7 @@ export class NetworkSync {
     if (this.snapshots.length === 0) return null;
 
     const latest = this.snapshots[this.snapshots.length - 1];
-    const renderTime = nowMs - INTERP_DELAY_MS;
+    const renderTime = nowMs - this.interpDelayMs;
 
     let from = this.snapshots[0];
     let to = latest;
@@ -164,8 +205,12 @@ export class NetworkSync {
 
     const players = to.state.players.map((pTo) => {
       if (pTo.id === this.mySlot && this.predictedMe) {
+        const px = this.predictedMe.pos.x + this.visualOffsetX;
+        const py = this.predictedMe.pos.y + this.visualOffsetY;
         return {
           ...this.predictedMe,
+          pos: { x: px, y: py },
+          prevPos: { x: px, y: py },
           // 서버 권위 전투 수치/아이템은 항상 최신 스냅샷 반영
           percent: pTo.percent,
           stocks: pTo.stocks,
@@ -181,6 +226,11 @@ export class NetworkSync {
       }
       const pFrom = from.state.players.find((p) => p.id === pTo.id);
       if (!pFrom || !pFrom.alive || !pTo.alive) return pTo;
+
+      // 리스폰/KO 등 급격한 이동(250px 이상)은 즉시 스냅
+      const jumpDist = Math.hypot(pTo.pos.x - pFrom.pos.x, pTo.pos.y - pFrom.pos.y);
+      if (jumpDist >= TELEPORT_SNAP_DIST) return pTo;
+
       const ix = lerp(pFrom.pos.x, pTo.pos.x, t);
       const iy = lerp(pFrom.pos.y, pTo.pos.y, t);
       return {
@@ -193,6 +243,9 @@ export class NetworkSync {
     const crates = to.state.crates.map((cTo) => {
       const cFrom = from.state.crates.find((c) => c.id === cTo.id);
       if (!cFrom) return cTo;
+      if (Math.hypot(cTo.pos.x - cFrom.pos.x, cTo.pos.y - cFrom.pos.y) >= TELEPORT_SNAP_DIST) {
+        return cTo;
+      }
       const ix = lerp(cFrom.pos.x, cTo.pos.x, t);
       const iy = lerp(cFrom.pos.y, cTo.pos.y, t);
       return {
@@ -205,6 +258,9 @@ export class NetworkSync {
     const objects = to.state.objects.map((oTo) => {
       const oFrom = from.state.objects.find((o) => o.id === oTo.id);
       if (!oFrom) return oTo;
+      if (Math.hypot(oTo.pos.x - oFrom.pos.x, oTo.pos.y - oFrom.pos.y) >= TELEPORT_SNAP_DIST) {
+        return oTo;
+      }
       const ix = lerp(oFrom.pos.x, oTo.pos.x, t);
       const iy = lerp(oFrom.pos.y, oTo.pos.y, t);
       return {

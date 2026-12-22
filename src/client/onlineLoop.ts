@@ -103,9 +103,13 @@ export class OnlineGameController {
     serverTick: number,
     state: GameState,
     events: GameEvent[],
-    ackSeq: Record<PlayerSlot, number>,
+    lastProcessedSeq: Record<PlayerSlot, number>,
   ): void {
-    this.sync.pushSnapshot(serverTick, state, ackSeq);
+    const rtt = this.transport.getRtt();
+    if (rtt !== null) {
+      this.sync.updateRtt(rtt);
+    }
+    this.sync.pushSnapshot(serverTick, state, lastProcessedSeq);
 
     if (events.length > 0) {
       this.renderer.effects.handleEvents(events);

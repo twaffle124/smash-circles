@@ -332,7 +332,7 @@ export class SmashRoom {
       const eventsToSend = this.pendingEvents;
       this.pendingEvents = [];
 
-      const ackSeq: Record<PlayerSlot, number> = {
+      const lastProcessedSeq: Record<PlayerSlot, number> = {
         p1: this.clients.get('p1')?.lastSeq ?? 0,
         p2: this.clients.get('p2')?.lastSeq ?? 0,
         p3: this.clients.get('p3')?.lastSeq ?? 0,
@@ -344,7 +344,8 @@ export class SmashRoom {
         serverTick: this.state.tick,
         state: this.state,
         events: eventsToSend,
-        ackSeq,
+        ackSeq: lastProcessedSeq,
+        lastProcessedSeq,
       });
     }
 

@@ -52,6 +52,7 @@ export type ServerMessage =
       state: GameState;
       events: GameEvent[];
       ackSeq: Record<PlayerSlot, number>;
+      lastProcessedSeq: Record<PlayerSlot, number>;
     }
   | {
       type: 'opponent_disconnected';

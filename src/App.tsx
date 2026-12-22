@@ -152,7 +152,7 @@ export function App() {
               msg.serverTick,
               msg.state,
               msg.events,
-              msg.ackSeq,
+              msg.lastProcessedSeq ?? msg.ackSeq,
             );
           } else if (msg.type === 'opponent_disconnected') {
             setDisconnectNotice(msg.message);
