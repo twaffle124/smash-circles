@@ -21,7 +21,9 @@ const DEFAULT_WS_URL =
 
 export class OnlineTransport {
   private ws: WebSocket | null = null;
+  private baseUrl: string;
   private url: string;
+  private isPartyServer: boolean;
   private status: ConnectionStatus = 'disconnected';
   private callbacks: TransportCallbacks = {};
   private pingTimer: ReturnType<typeof setInterval> | null = null;
@@ -32,7 +34,9 @@ export class OnlineTransport {
   private rttMs: number | null = null;
 
   constructor(url = DEFAULT_WS_URL) {
-    this.url = url;
+    this.baseUrl = url.replace(/\/+$/, '');
+    this.url = this.baseUrl;
+    this.isPartyServer = this.baseUrl.includes('workers.dev') || this.baseUrl.includes('/parties/');
   }
 
   setCallbacks(callbacks: TransportCallbacks): void {
@@ -119,15 +123,56 @@ export class OnlineTransport {
   }
 
   createRoom(): void {
+    if (this.isPartyServer) {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      this.reconnectWithRoom(code);
+      return;
+    }
     this.send({ type: 'create_room' });
   }
 
   joinRoom(code: string): void {
+    if (this.isPartyServer) {
+      const clean = code.replace(/\D/g, '').slice(0, 4);
+      if (clean.length !== 4) {
+        this.callbacks.onMessage?.({
+          type: 'room_error',
+          code: 'INVALID_CODE',
+          message: '방 코드는 4자리 숫자여야 합니다.',
+        });
+        return;
+      }
+      this.reconnectWithRoom(clean);
+      return;
+    }
     this.send({ type: 'join_room', code });
+  }
+
+  private reconnectWithRoom(code: string): void {
+    if (this.ws) {
+      this.manualClose = true;
+      try {
+        this.ws.close();
+      } catch {
+        // ignore
+      }
+      this.ws = null;
+    }
+    this.url = `${this.baseUrl}/parties/smash-room/${code}`;
+    this.manualClose = false;
+    this.connect();
   }
 
   setReady(ready: boolean): void {
     this.send({ type: 'set_ready', ready });
+  }
+
+  addAi(): void {
+    this.send({ type: 'add_ai' });
+  }
+
+  removeAi(): void {
+    this.send({ type: 'remove_ai' });
   }
 
   sendInput(seq: number, input: InputFrame): void {
