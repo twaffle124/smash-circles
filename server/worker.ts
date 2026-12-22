@@ -302,7 +302,12 @@ export class SmashRoom extends Server<Env> {
     this.activeSlots = PLAYER_SLOTS.filter(
       (s): s is PlayerSlot => this.clients.has(s) || this.aiSlots.has(s),
     );
-    this.state = createInitialState('local2p', seed, this.activeSlots);
+    const nameMap: Record<string, string> = {};
+    for (const slot of this.activeSlots) {
+      const c = this.clients.get(slot);
+      nameMap[slot] = c ? c.name : this.aiSlots.has(slot) ? 'AI' : slot.toUpperCase();
+    }
+    this.state = createInitialState('local2p', seed, this.activeSlots, nameMap);
     this.pendingEvents = [];
     this.ticksSinceBroadcast = 0;
     this.status = 'playing';

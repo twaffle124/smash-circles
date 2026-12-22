@@ -9,7 +9,20 @@ import { WORLD_WIDTH } from './constants';
  */
 export function computeAiInput(state: GameState, aiId: string): InputFrame {
   const ai = state.players.find((p) => p.id === aiId);
-  const foe = state.players.find((p) => p.id !== aiId && p.alive);
+
+  // 가장 가까운 생존 플레이어를 타겟팅 (3~4인 난투에서 1P 다구리 방지)
+  let foe = null;
+  if (ai) {
+    let bestDist = Infinity;
+    for (const p of state.players) {
+      if (p.id === aiId || !p.alive) continue;
+      const d = Math.hypot(p.pos.x - ai.pos.x, p.pos.y - ai.pos.y);
+      if (d < bestDist) {
+        bestDist = d;
+        foe = p;
+      }
+    }
+  }
 
   const empty: InputFrame = {
     tick: state.tick,

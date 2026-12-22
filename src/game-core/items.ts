@@ -283,6 +283,7 @@ export function updatePlayerWeaponsAndItems(
     if (canAct && input.attack && player.attackCooldown <= 0) {
       if (player.weapon?.type === 'bat') {
         player.attackKind = 'bat';
+        player.attackAimY = input.aimY ?? 0;
         player.attackActiveTimer = ATTACK_STATS.bat.activeTime;
         player.attackCooldown = ATTACK_STATS.bat.cooldown;
         player.attackHitIds = [];
@@ -321,6 +322,7 @@ export function updatePlayerWeaponsAndItems(
       } else {
         // 기본 주먹질
         player.attackKind = 'punch';
+        player.attackAimY = input.aimY ?? 0;
         player.attackActiveTimer = ATTACK_STATS.punch.activeTime;
         player.attackCooldown = ATTACK_STATS.punch.cooldown;
         player.attackHitIds = [];
@@ -334,7 +336,7 @@ export function updatePlayerWeaponsAndItems(
       (player.attackKind === 'punch' || player.attackKind === 'bat')
     ) {
       const stats = player.attackKind === 'bat' ? ATTACK_STATS.bat : ATTACK_STATS.punch;
-      const aimY: -1 | 0 | 1 = input.aimY ?? 0;
+      const aimY: -1 | 0 | 1 = player.attackAimY ?? input.aimY ?? 0;
       const box = getMeleeBox(player, stats.range, stats.height, aimY);
 
       // 상자 때려서 부수기

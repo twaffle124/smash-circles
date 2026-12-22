@@ -138,15 +138,23 @@ function drawHeldWeaponOrAttack(
 ): void {
   const dir = player.facing;
 
-  // 기본 주먹질 이펙트 + 짧은 스윙 궤적
+  // 기본 주먹질 이펙트 + 방향(상/하/좌/우) 스윙 궤적
   if (player.attackActiveTimer > 0 && player.attackKind === 'punch') {
-    const px = dir * (r + 18);
+    const aimY = player.attackAimY ?? 0;
+    const px = aimY === 0 ? dir * (r + 18) : 0;
+    const py = aimY * (r + 18);
     ctx.save();
     ctx.strokeStyle = 'rgba(31, 30, 27, 0.32)';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, 0, r + 17, dir === 1 ? -0.55 : Math.PI - 0.55, dir === 1 ? 0.55 : Math.PI + 0.55);
+    if (aimY === -1) {
+      ctx.arc(0, 0, r + 17, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55);
+    } else if (aimY === 1) {
+      ctx.arc(0, 0, r + 17, Math.PI / 2 - 0.55, Math.PI / 2 + 0.55);
+    } else {
+      ctx.arc(0, 0, r + 17, dir === 1 ? -0.55 : Math.PI - 0.55, dir === 1 ? 0.55 : Math.PI + 0.55);
+    }
     ctx.stroke();
     ctx.restore();
 
@@ -154,7 +162,7 @@ function drawHeldWeaponOrAttack(
     ctx.strokeStyle = INK_COLOR;
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.arc(px, 0, r * 0.42, 0, Math.PI * 2);
+    ctx.arc(px, py, r * 0.42, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     return;
@@ -165,20 +173,27 @@ function drawHeldWeaponOrAttack(
 
   if (wType === 'bat' || player.attackKind === 'bat') {
     const swinging = player.attackActiveTimer > 0 && player.attackKind === 'bat';
+    const aimY = swinging ? player.attackAimY ?? 0 : 0;
     if (swinging) {
-      // 홈런 스윙 호(Arc) 궤적
+      // 홈런 스윙 호(Arc) 궤적 (상/하/좌/우 대응)
       ctx.save();
       ctx.strokeStyle = 'rgba(31, 30, 27, 0.42)';
       ctx.lineWidth = 7;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(
-        dir * r * 0.4,
-        0,
-        r + 34,
-        dir === 1 ? -1.05 : Math.PI - 0.85,
-        dir === 1 ? 0.85 : Math.PI + 1.05,
-      );
+      if (aimY === -1) {
+        ctx.arc(0, -r * 0.3, r + 34, -Math.PI / 2 - 0.9, -Math.PI / 2 + 0.9);
+      } else if (aimY === 1) {
+        ctx.arc(0, r * 0.3, r + 34, Math.PI / 2 - 0.9, Math.PI / 2 + 0.9);
+      } else {
+        ctx.arc(
+          dir * r * 0.4,
+          0,
+          r + 34,
+          dir === 1 ? -1.05 : Math.PI - 0.85,
+          dir === 1 ? 0.85 : Math.PI + 1.05,
+        );
+      }
       ctx.stroke();
       ctx.strokeStyle = 'rgba(247, 246, 242, 0.7)';
       ctx.lineWidth = 2.5;
@@ -187,13 +202,21 @@ function drawHeldWeaponOrAttack(
     }
 
     ctx.save();
-    ctx.translate(dir * r * 0.6, r * 0.1);
-    ctx.rotate(swinging ? dir * 0.95 : dir * -0.5);
+    if (swinging && aimY === -1) {
+      ctx.translate(0, -r * 0.5);
+      ctx.rotate(-Math.PI / 2);
+    } else if (swinging && aimY === 1) {
+      ctx.translate(0, r * 0.5);
+      ctx.rotate(Math.PI / 2);
+    } else {
+      ctx.translate(dir * r * 0.6, r * 0.1);
+      ctx.rotate(swinging ? dir * 0.95 : dir * -0.5);
+    }
     ctx.fillStyle = '#D9B382';
     ctx.strokeStyle = INK_COLOR;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.roundRect(dir === 1 ? 0 : -48, -6, 48, 12, 6);
+    ctx.roundRect(aimY !== 0 && swinging ? 0 : dir === 1 ? 0 : -48, -6, 48, 12, 6);
     ctx.fill();
     ctx.stroke();
     ctx.restore();

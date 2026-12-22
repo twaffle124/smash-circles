@@ -21,6 +21,7 @@ type AppScreen = 'title' | 'local' | 'online_lobby' | 'online_match';
 export function App() {
   const [screen, setScreen] = useState<AppScreen>('title');
   const [localMode, setLocalMode] = useState<GameMode>('local2p');
+  const [localSlots, setLocalSlots] = useState<PlayerSlot[]>(['p1', 'p2']);
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [muted, setMuted] = useState(() => sfx.isMuted());
   const [nickname, setNickname] = useState(() => {
@@ -67,7 +68,13 @@ export function App() {
   useEffect(() => {
     if (screen !== 'local' || !canvasRef.current) return;
 
-    const controller = new GameController(canvasRef.current, localMode, setHud);
+    const controller = new GameController(
+      canvasRef.current,
+      localMode,
+      setHud,
+      localSlots,
+      { p1: nickname.trim() || '1P' },
+    );
     localCtrlRef.current = controller;
     controller.start();
 
@@ -244,8 +251,12 @@ export function App() {
             const otherHumans = (['p1', 'p2', 'p3', 'p4'] as const).some(
               (s) => s !== mySlot && lobby.slots[s].connected && !lobby.slots[s].isAi,
             );
-            if (!otherHumans && lobby.slots.p2.isAi) {
+            const activeAiSlots = (['p1', 'p2', 'p3', 'p4'] as const).filter(
+              (s) => lobby.slots[s].connected && (s === mySlot || lobby.slots[s].isAi),
+            );
+            if (!otherHumans && activeAiSlots.length >= 2) {
               transportRef.current?.leaveRoom();
+              setLocalSlots(activeAiSlots);
               setLocalMode('ai');
               setHud(null);
               setScreen('local');

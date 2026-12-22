@@ -75,6 +75,7 @@ export interface PlayerState {
   attackCooldown: number;
   attackActiveTimer: number;
   attackKind: 'none' | 'punch' | 'bat' | 'slingshot' | 'dryer';
+  attackAimY?: -1 | 0 | 1;
   attackHitIds: string[];
   attackTriggered: boolean;
   itemCooldown: number;

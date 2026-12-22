@@ -68,11 +68,13 @@ export function createInitialState(
   mode: GameMode,
   seed: number,
   activeSlots: ReadonlyArray<(typeof PLAYER_SLOTS)[number]> = ['p1', 'p2'],
+  nameMap?: Partial<Record<string, string>>,
 ): GameState {
   const safeSeed = seed >>> 0 || 123456789;
   const players: PlayerState[] = activeSlots.map((slot) => {
     const cfg = PLAYER_COLORS[slot];
-    const displayName = mode === 'ai' && slot === 'p2' ? 'AI' : cfg.name;
+    const displayName =
+      nameMap?.[slot] || (mode === 'ai' && slot !== 'p1' ? 'AI' : cfg.name);
     return createPlayer(
       slot,
       displayName,

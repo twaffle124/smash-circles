@@ -95,15 +95,26 @@ export class GameController {
   private bannerText: string | null = '시작!';
   private bannerTimer = 0.85;
   private lastHud: HudSnapshot | null = null;
+  private localSlots: ReadonlyArray<'p1' | 'p2' | 'p3' | 'p4'>;
+  private nameMap?: Partial<Record<string, string>>;
   private onHudUpdate: (snapshot: HudSnapshot) => void;
 
   constructor(
     canvas: HTMLCanvasElement,
     mode: GameMode,
     onHudUpdate: (snapshot: HudSnapshot) => void,
+    localSlots: ReadonlyArray<'p1' | 'p2' | 'p3' | 'p4'> = ['p1', 'p2'],
+    nameMap?: Partial<Record<string, string>>,
   ) {
     this.renderer = new CanvasRenderer(canvas);
-    this.state = createInitialState(mode, Math.floor(Math.random() * 0xffffffff));
+    this.localSlots = localSlots;
+    this.nameMap = nameMap;
+    this.state = createInitialState(
+      mode,
+      Math.floor(Math.random() * 0xffffffff),
+      localSlots,
+      nameMap,
+    );
     this.onHudUpdate = onHudUpdate;
   }
 
@@ -126,7 +137,12 @@ export class GameController {
 
   restart(mode?: GameMode): void {
     const nextMode = mode ?? this.state.mode;
-    this.state = createInitialState(nextMode, Math.floor(Math.random() * 0xffffffff));
+    this.state = createInitialState(
+      nextMode,
+      Math.floor(Math.random() * 0xffffffff),
+      this.localSlots,
+      this.nameMap,
+    );
     this.renderer.effects.clear();
     this.touch.clearAll();
     this.accumulator = 0;
@@ -170,12 +186,16 @@ export class GameController {
         const p1Touch = this.touch.sample(this.state.tick);
         const p1Input = mergeInputs(p1Kb, p1Touch);
 
-        const p2Input: InputFrame =
-          this.state.mode === 'ai'
-            ? computeAiInput(this.state, 'p2')
-            : this.keyboard.sample('p2', this.state.tick);
+        const inputs: Record<string, InputFrame> = { p1: p1Input };
+        for (const p of this.state.players) {
+          if (p.id === 'p1') continue;
+          inputs[p.id] =
+            this.state.mode === 'ai'
+              ? computeAiInput(this.state, p.id)
+              : this.keyboard.sample('p2', this.state.tick);
+        }
 
-        stepGame(this.state, { p1: p1Input, p2: p2Input }, FIXED_DT);
+        stepGame(this.state, inputs, FIXED_DT);
 
         if (this.state.events.length > 0) {
           this.renderer.effects.handleEvents(this.state.events);
