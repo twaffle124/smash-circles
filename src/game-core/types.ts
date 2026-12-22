@@ -36,6 +36,7 @@ export interface BlastZone {
 export interface InputFrame {
   tick: number;
   moveX: -1 | 0 | 1;
+  aimY?: -1 | 0 | 1; // -1: 위, 0: 기본, 1: 아래 (방향 공격용)
   jump: boolean;
   jumpPressed: boolean;
   dropDown: boolean;

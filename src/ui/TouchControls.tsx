@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { TouchButtonId, TouchInputState } from '../client/input/touchInput';
 import { sfx } from '../client/audio/sfx';
 
@@ -6,6 +6,18 @@ interface TouchControlsProps {
   touchState: TouchInputState;
   weaponType?: string | null;
   itemType?: string | null;
+}
+
+function ShoeIcon() {
+  return (
+    <svg viewBox="0 0 28 28" className="touch-shoe-icon" aria-hidden="true">
+      <path
+        d="M5 17V9h6v4l6 3.5c2.2.8 4.5 1.2 6 1.5a2 2 0 0 1 1.5 2v1H5v-4z"
+        fill="currentColor"
+      />
+      <path d="M5 20.5h19.5" stroke="#F7F6F2" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 function WeaponIcon({ type }: { type: string }) {
@@ -64,11 +76,11 @@ function ItemIcon({ type }: { type: string }) {
 }
 
 export function TouchControls({ touchState, weaponType, itemType }: TouchControlsProps) {
-  const moveZoneRef = useRef<HTMLDivElement | null>(null);
-  const moveStartYRef = useRef<Map<number, number>>(new Map());
   const [pressed, setPressed] = useState<Record<TouchButtonId, boolean>>({
     left: false,
     right: false,
+    up: false,
+    down: false,
     jump: false,
     attack: false,
     useItem: false,
@@ -78,54 +90,12 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
     setPressed({
       left: touchState.isPressed('left'),
       right: touchState.isPressed('right'),
+      up: touchState.isPressed('up'),
+      down: touchState.isPressed('down'),
       jump: touchState.isPressed('jump'),
       attack: touchState.isPressed('attack'),
       useItem: touchState.isPressed('useItem'),
     });
-  };
-
-  // 좌측 ◀ / ▶ 슬라이드 방향 전환 지원
-  const resolveMoveDir = (clientX: number): TouchButtonId | null => {
-    const el = moveZoneRef.current;
-    if (!el) return null;
-    const rect = el.getBoundingClientRect();
-    const relX = clientX - rect.left;
-    if (relX < 0 || relX > rect.width) return null;
-    return relX < rect.width / 2 ? 'left' : 'right';
-  };
-
-  const handleMoveTouch = (e: React.TouchEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    sfx.unlock();
-    let anyDrop = false;
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      const t = e.changedTouches[i];
-      if (!moveStartYRef.current.has(t.identifier)) {
-        moveStartYRef.current.set(t.identifier, t.clientY);
-      }
-      const startY = moveStartYRef.current.get(t.identifier) ?? t.clientY;
-      if (t.clientY - startY >= 20) {
-        anyDrop = true;
-      }
-      touchState.setTouch(t.identifier, resolveMoveDir(t.clientX));
-    }
-    if (anyDrop) {
-      touchState.setDropDown(true);
-    }
-    syncVisuals();
-  };
-
-  const handleMoveEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      const id = e.changedTouches[i].identifier;
-      touchState.clearTouch(id);
-      moveStartYRef.current.delete(id);
-    }
-    if (moveStartYRef.current.size === 0) {
-      touchState.setDropDown(false);
-    }
-    syncVisuals();
   };
 
   const bindAction = (button: TouchButtonId) => ({
@@ -155,20 +125,43 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
 
   return (
     <div className="touch-controls" aria-label="터치 조작">
-      {/* 좌측 하단: ◀ / ▶ (슬라이드 방향 전환) */}
-      <div
-        ref={moveZoneRef}
-        className="touch-move-group"
-        onTouchStart={handleMoveTouch}
-        onTouchMove={handleMoveTouch}
-        onTouchEnd={handleMoveEnd}
-        onTouchCancel={handleMoveEnd}
-      >
-        <div className={`touch-btn touch-move-btn ${pressed.left ? 'is-active' : ''}`}>◀</div>
-        <div className={`touch-btn touch-move-btn ${pressed.right ? 'is-active' : ''}`}>▶</div>
+      {/* 좌측 하단: 4방향 십자패드 (상/하/좌/우 + 방향 공격/하강) */}
+      <div className="touch-dpad" aria-label="방향 패드">
+        <button
+          type="button"
+          className={`touch-btn dpad-btn dpad-up ${pressed.up ? 'is-active' : ''}`}
+          aria-label="위"
+          {...bindAction('up')}
+        >
+          ▲
+        </button>
+        <button
+          type="button"
+          className={`touch-btn dpad-btn dpad-left ${pressed.left ? 'is-active' : ''}`}
+          aria-label="왼쪽"
+          {...bindAction('left')}
+        >
+          ◀
+        </button>
+        <button
+          type="button"
+          className={`touch-btn dpad-btn dpad-right ${pressed.right ? 'is-active' : ''}`}
+          aria-label="오른쪽"
+          {...bindAction('right')}
+        >
+          ▶
+        </button>
+        <button
+          type="button"
+          className={`touch-btn dpad-btn dpad-down ${pressed.down ? 'is-active' : ''}`}
+          aria-label="아래"
+          {...bindAction('down')}
+        >
+          ▼
+        </button>
       </div>
 
-      {/* 우측 하단: 큰 네모 점프 + 위쪽 아치형 공격 / 아이템 */}
+      {/* 우측 하단: 신발 아이콘 점프 + 아치형 공격 / 아이템 */}
       <div className="touch-action-group">
         <button
           type="button"
@@ -189,9 +182,10 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
         <button
           type="button"
           className={`touch-btn touch-jump-btn ${pressed.jump ? 'is-active' : ''}`}
+          aria-label="점프"
           {...bindAction('jump')}
         >
-          점프
+          <ShoeIcon />
         </button>
       </div>
     </div>

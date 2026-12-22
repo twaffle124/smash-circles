@@ -51,16 +51,20 @@ export class KeyboardInput {
     const left = this.held.has(b.left);
     const right = this.held.has(b.right);
     const moveX: -1 | 0 | 1 = left === right ? 0 : right ? 1 : -1;
-    const jump = this.held.has(b.jump);
+    const up = this.held.has(b.jump);
+    const down = this.held.has(b.down);
+    const aimY: -1 | 0 | 1 = up === down ? 0 : up ? -1 : 1;
+    const jump = up;
     const jumpPressed = this.jumpEdgeQueued[playerKey];
     this.jumpEdgeQueued[playerKey] = false;
 
     return {
       tick,
       moveX,
+      aimY,
       jump,
       jumpPressed,
-      dropDown: this.held.has(b.down),
+      dropDown: down,
       attack: this.held.has(b.attack),
       useItem: this.held.has(b.useItem),
     };

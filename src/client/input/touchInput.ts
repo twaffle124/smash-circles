@@ -1,19 +1,14 @@
 import type { InputFrame } from '../../game-core/types';
 
-export type TouchButtonId = 'left' | 'right' | 'jump' | 'attack' | 'useItem';
+export type TouchButtonId = 'left' | 'right' | 'up' | 'down' | 'jump' | 'attack' | 'useItem';
 
 /**
  * 멀티터치 identifier 기반 Map 추적기.
- * 여러 버튼을 동시에 누르거나 좌측 ◀/▶ 슬라이드 전환을 안전하게 처리합니다.
+ * 4방향 패드(상/하/좌/우)와 점프/공격/아이템 동시 입력을 안전하게 처리합니다.
  */
 export class TouchInputState {
   private activeTouches = new Map<number, TouchButtonId>();
   private jumpEdgeQueued = false;
-  private dropDownActive = false;
-
-  setDropDown(active: boolean): void {
-    this.dropDownActive = active;
-  }
 
   setTouch(identifier: number, button: TouchButtonId | null): void {
     const prev = this.activeTouches.get(identifier);
@@ -34,7 +29,6 @@ export class TouchInputState {
   clearAll(): void {
     this.activeTouches.clear();
     this.jumpEdgeQueued = false;
-    this.dropDownActive = false;
   }
 
   isPressed(button: TouchButtonId): boolean {
@@ -47,7 +41,10 @@ export class TouchInputState {
   sample(tick: number): InputFrame {
     const left = this.isPressed('left');
     const right = this.isPressed('right');
+    const up = this.isPressed('up');
+    const down = this.isPressed('down');
     const moveX: -1 | 0 | 1 = left === right ? 0 : right ? 1 : -1;
+    const aimY: -1 | 0 | 1 = up === down ? 0 : up ? -1 : 1;
     const jump = this.isPressed('jump');
     const jumpPressed = this.jumpEdgeQueued;
     this.jumpEdgeQueued = false;
@@ -55,9 +52,10 @@ export class TouchInputState {
     return {
       tick,
       moveX,
+      aimY,
       jump,
       jumpPressed,
-      dropDown: this.dropDownActive,
+      dropDown: down,
       attack: this.isPressed('attack'),
       useItem: this.isPressed('useItem'),
     };
@@ -66,9 +64,11 @@ export class TouchInputState {
 
 export function mergeInputs(a: InputFrame, b: InputFrame): InputFrame {
   const moveX: -1 | 0 | 1 = b.moveX !== 0 ? b.moveX : a.moveX;
+  const aimY: -1 | 0 | 1 = (b.aimY ?? 0) !== 0 ? (b.aimY ?? 0) : (a.aimY ?? 0);
   return {
     tick: a.tick,
     moveX,
+    aimY,
     jump: a.jump || b.jump,
     jumpPressed: a.jumpPressed || b.jumpPressed,
     dropDown: a.dropDown || b.dropDown,

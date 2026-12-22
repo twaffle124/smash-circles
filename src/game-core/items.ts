@@ -156,10 +156,30 @@ function getMeleeBox(
   player: PlayerState,
   range: number,
   height: number,
+  aimY: -1 | 0 | 1 = 0,
 ): { x: number; y: number; w: number; h: number } {
   const r = getPlayerRadius(player);
-  const scaledRange = range * (player.giantTimer > 0 ? 1.25 : 1);
-  const scaledHeight = height * (player.giantTimer > 0 ? 1.25 : 1);
+  const mult = player.giantTimer > 0 ? 1.25 : 1;
+  const scaledRange = range * mult;
+  const scaledHeight = height * mult;
+
+  if (aimY === -1) {
+    return {
+      x: player.pos.x - scaledHeight * 0.65,
+      y: player.pos.y - r * 0.3 - scaledRange,
+      w: scaledHeight * 1.3,
+      h: scaledRange,
+    };
+  }
+  if (aimY === 1) {
+    return {
+      x: player.pos.x - scaledHeight * 0.65,
+      y: player.pos.y + r * 0.3,
+      w: scaledHeight * 1.3,
+      h: scaledRange,
+    };
+  }
+
   const x = player.facing === 1 ? player.pos.x + r * 0.3 : player.pos.x - r * 0.3 - scaledRange;
   const y = player.pos.y - scaledHeight / 2;
   return { x, y, w: scaledRange, h: scaledHeight };
@@ -314,7 +334,8 @@ export function updatePlayerWeaponsAndItems(
       (player.attackKind === 'punch' || player.attackKind === 'bat')
     ) {
       const stats = player.attackKind === 'bat' ? ATTACK_STATS.bat : ATTACK_STATS.punch;
-      const box = getMeleeBox(player, stats.range, stats.height);
+      const aimY: -1 | 0 | 1 = input.aimY ?? 0;
+      const box = getMeleeBox(player, stats.range, stats.height, aimY);
 
       // 상자 때려서 부수기
       for (let i = state.crates.length - 1; i >= 0; i--) {
@@ -336,6 +357,15 @@ export function updatePlayerWeaponsAndItems(
         }
       }
 
+      const dirX =
+        aimY === -1
+          ? player.facing * 0.25
+          : aimY === 1
+            ? player.facing * 0.3
+            : player.facing * Math.cos(stats.angleRad);
+      const dirY =
+        aimY === -1 ? -0.97 : aimY === 1 ? 0.95 : Math.sin(stats.angleRad);
+
       for (const target of state.players) {
         if (target.id === player.id || !target.alive) continue;
         if (player.attackHitIds.includes(target.id)) continue;
@@ -347,8 +377,8 @@ export function updatePlayerWeaponsAndItems(
             damage: stats.damage,
             baseKb: stats.baseKb,
             kbScale: stats.kbScale,
-            dirX: player.facing * Math.cos(stats.angleRad),
-            dirY: Math.sin(stats.angleRad),
+            dirX,
+            dirY,
             hitstop: stats.hitstop,
           });
           if (hit) {
