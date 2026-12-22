@@ -15,6 +15,7 @@ export interface LobbySlotInfo {
   ready: boolean;
   rematchWanted: boolean;
   isAi?: boolean;
+  name?: string;
 }
 
 export interface LobbyState {
@@ -34,6 +35,7 @@ export type ClientMessage =
   | { type: 'create_room' }
   | { type: 'join_room'; code: string }
   | { type: 'set_ready'; ready: boolean }
+  | { type: 'set_name'; name: string }
   | { type: 'add_ai' }
   | { type: 'remove_ai' }
   | { type: 'input'; seq: number; input: InputFrame }

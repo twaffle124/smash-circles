@@ -105,7 +105,7 @@ export function OnlineLobby({
                       ? 'AI'
                       : isMe
                         ? myDisplayName
-                        : '상대';
+                        : info.name || slot.toUpperCase();
 
                   const statusText = !info.connected
                     ? ''

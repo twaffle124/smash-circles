@@ -167,6 +167,10 @@ export class OnlineTransport {
     this.send({ type: 'set_ready', ready });
   }
 
+  setName(name: string): void {
+    this.send({ type: 'set_name', name });
+  }
+
   addAi(): void {
     this.send({ type: 'add_ai' });
   }

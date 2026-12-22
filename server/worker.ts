@@ -23,6 +23,7 @@ export interface Env {
 interface ConnectedClient {
   id: string;
   slot: PlayerSlot;
+  name: string;
   conn: Connection;
   ready: boolean;
   rematchWanted: boolean;
@@ -79,6 +80,7 @@ export class SmashRoom extends Server<Env> {
     this.clients.set(slot, {
       id: conn.id,
       slot,
+      name: slot.toUpperCase(),
       conn,
       ready: false,
       rematchWanted: false,
@@ -121,6 +123,13 @@ export class SmashRoom extends Server<Env> {
 
     if (msg.type === 'set_ready') {
       this.handleSetReady(conn.id, msg.ready);
+    } else if (msg.type === 'set_name') {
+      const client = this.findClient(conn.id);
+      if (client) {
+        const cleaned = (msg.name || '').trim().slice(0, 12);
+        client.name = cleaned || client.slot.toUpperCase();
+        this.broadcastMsg({ type: 'lobby_update', lobby: this.getLobbyState() });
+      }
     } else if (msg.type === 'add_ai') {
       this.handleAddAi();
     } else if (msg.type === 'remove_ai') {
@@ -396,6 +405,7 @@ export class SmashRoom extends Server<Env> {
         ready: Boolean(c?.ready) || isAi,
         rematchWanted: Boolean(c?.rematchWanted),
         isAi,
+        name: isAi ? 'AI' : c?.name,
       };
     }
     return {

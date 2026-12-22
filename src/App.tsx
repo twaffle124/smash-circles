@@ -137,6 +137,7 @@ export function App() {
             setDisconnectNotice(null);
             setMySlot(msg.slot);
             setLobby(msg.lobby);
+            transport.setName(localStorage.getItem('smash_nickname') || '플레이어');
           } else if (msg.type === 'room_error') {
             setOnlineError(msg.message);
           } else if (msg.type === 'lobby_update') {
