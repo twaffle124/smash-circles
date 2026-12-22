@@ -147,27 +147,43 @@ body,
 
 @media (orientation: landscape) and (max-height: 540px) {
   .soft-card-title {
-    max-width: 600px;
+    width: 100%;
+    max-width: 920px;
+    min-height: min(310px, calc(100dvh - 28px));
     display: grid;
-    grid-template-columns: minmax(210px, 0.9fr) minmax(250px, 1.1fr);
-    gap: 20px;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 36px;
     align-items: center;
-    padding: 20px 24px;
+    padding: 28px 40px;
   }
 
   .soft-card-title .mascot {
-    width: 44px;
-    height: 44px;
-    font-size: 14px;
+    width: 58px;
+    height: 58px;
+    font-size: 16px;
+  }
+
+  .soft-card-title .soft-title {
+    font-size: 28px;
   }
 
   .soft-card-title .soft-field {
-    margin-top: 14px;
+    margin-top: 16px;
     margin-bottom: 0;
   }
 
+  .soft-card-title .soft-input,
+  .soft-card-title .soft-btn {
+    padding: 15px 18px;
+    font-size: 16px;
+  }
+
+  .soft-card-title .soft-divider {
+    margin: 20px 0 16px;
+  }
+
   .soft-card-title .soft-sub-links {
-    margin-top: 12px;
+    margin-top: 14px;
   }
 }
 

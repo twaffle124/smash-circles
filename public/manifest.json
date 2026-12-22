@@ -1,7 +1,7 @@
 {
   "name": "SMASH CIRCLES",
   "short_name": "SMASH",
-  "description": "동그라미들끼리의 싸움",
+  "description": "동그라미들의 대결",
   "start_url": "/",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

@@ -51,7 +51,7 @@ export function TitleScreen({
             <div className="mascot mascot-p2">•_•</div>
           </div>
           <h1 className="soft-title">SMASH CIRCLES</h1>
-          <p className="soft-subtitle">동그라미들끼리의 싸움</p>
+          <p className="soft-subtitle">동그라미들의 대결</p>
 
           {errorMessage && (
             <div className="soft-error" role="alert">
