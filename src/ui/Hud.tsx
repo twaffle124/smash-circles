@@ -7,18 +7,6 @@ interface HudProps {
   rttMs?: number | null;
 }
 
-const WEAPON_LABELS: Record<string, string> = {
-  bat: '방망이',
-  slingshot: '새총',
-  dryer: '드라이기',
-};
-
-const ITEM_LABELS: Record<string, string> = {
-  banana: '바나나',
-  bomb: '폭탄',
-  mushroom: '버섯',
-};
-
 function formatTime(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -78,17 +66,6 @@ export function Hud({ hud, rttMs }: HudProps) {
               {p.percent}
               <span className="smash-plate-unit">%</span>
             </div>
-
-            {(p.weaponType || p.itemType) && (
-              <div className="smash-plate-chips">
-                {p.weaponType && (
-                  <span className="slot-chip">
-                    {WEAPON_LABELS[p.weaponType]} {p.weaponAmmo}
-                  </span>
-                )}
-                {p.itemType && <span className="slot-chip slot-item">{ITEM_LABELS[p.itemType]}</span>}
-              </div>
-            )}
           </div>
         ))}
       </footer>
