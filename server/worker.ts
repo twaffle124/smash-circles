@@ -41,7 +41,7 @@ const EMPTY_INPUT: InputFrame = {
   useItem: false,
 };
 
-const MAX_PLAYERS = 2;
+const MAX_PLAYERS = 4;
 
 /**
  * Cloudflare Workers + PartyServer (Durable Objects) 기반 권위 게임 룸.
@@ -61,12 +61,12 @@ export class SmashRoom extends Server<Env> {
   private ticksSinceBroadcast = 0;
 
   onConnect(conn: Connection): void {
-    const slot = (['p1', 'p2'] as const).find((s) => !this.clients.has(s)) ?? null;
+    const slot = PLAYER_SLOTS.find((s) => !this.clients.has(s)) ?? null;
     if (!slot || this.clients.size >= MAX_PLAYERS) {
       this.send(conn, {
         type: 'room_error',
         code: 'ROOM_FULL',
-        message: '정원(2명)이 가득 찬 방입니다.',
+        message: '정원(4명)이 가득 찬 방입니다.',
       });
       conn.close(1008, 'room full');
       return;
@@ -282,8 +282,8 @@ export class SmashRoom extends Server<Env> {
   private startMatch(): void {
     this.stopSimulation();
     const seed = Math.floor(Math.random() * 0xffffffff);
-    this.activeSlots = ['p1', 'p2'].filter(
-      (s): s is PlayerSlot => this.clients.has(s as PlayerSlot) || (s === 'p2' && this.hasAi),
+    this.activeSlots = PLAYER_SLOTS.filter(
+      (s): s is PlayerSlot => this.clients.has(s) || (s === 'p2' && this.hasAi),
     );
     this.state = createInitialState('local2p', seed, this.activeSlots);
     this.pendingEvents = [];
@@ -344,8 +344,8 @@ export class SmashRoom extends Server<Env> {
       const lastProcessedSeq: Record<PlayerSlot, number> = {
         p1: this.clients.get('p1')?.lastSeq ?? 0,
         p2: this.clients.get('p2')?.lastSeq ?? 0,
-        p3: 0,
-        p4: 0,
+        p3: this.clients.get('p3')?.lastSeq ?? 0,
+        p4: this.clients.get('p4')?.lastSeq ?? 0,
       };
 
       this.broadcastMsg({

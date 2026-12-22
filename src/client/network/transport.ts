@@ -88,10 +88,10 @@ export class OnlineTransport {
       this.callbacks.onMessage?.(msg);
     };
 
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       this.stopPing();
       this.ws = null;
-      if (this.manualClose) {
+      if (this.manualClose || ev.code === 1008 || ev.code === 1000) {
         this.setStatus('disconnected');
         return;
       }
