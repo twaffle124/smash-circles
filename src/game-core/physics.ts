@@ -202,6 +202,46 @@ export function resolvePlayerPlatforms(
   return landed;
 }
 
+/**
+ * 플레이어 간 가벼운 밀어내기(Soft Collision).
+ * 겹쳐 지나가는 허전함을 줄여 근접 난타의 부딪히는 느낌을 살립니다.
+ */
+export function resolvePlayerSeparation(players: PlayerState[]): void {
+  for (let i = 0; i < players.length; i++) {
+    const a = players[i];
+    if (!a.alive) continue;
+    const ra = getPlayerRadius(a);
+
+    for (let j = i + 1; j < players.length; j++) {
+      const b = players[j];
+      if (!b.alive) continue;
+      const rb = getPlayerRadius(b);
+
+      const dx = b.pos.x - a.pos.x;
+      const dy = b.pos.y - a.pos.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = (ra + rb) * 0.92;
+
+      if (dist >= minDist) continue;
+
+      const nx = dist > 0.001 ? dx / dist : i % 2 === 0 ? 1 : -1;
+      const ny = dist > 0.001 ? dy / dist : 0;
+      const overlap = (minDist - dist) * 0.5;
+
+      // 위치 살짝 분리
+      a.pos.x -= nx * overlap * 0.65;
+      a.pos.y -= ny * overlap * 0.2;
+      b.pos.x += nx * overlap * 0.65;
+      b.pos.y += ny * overlap * 0.2;
+
+      // 아주 약한 수평 반발력
+      const push = 18;
+      a.vel.x -= nx * push;
+      b.vel.x += nx * push;
+    }
+  }
+}
+
 export function updatePlayerAnimState(player: PlayerState, dt: number): void {
   player.animTime += dt;
   if (player.slipTimer > 0) {

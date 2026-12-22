@@ -303,6 +303,8 @@ export function App() {
           <TouchControls
             touchState={activeTouch}
             weaponType={me?.weaponType ?? null}
+            weaponAmmo={me?.weaponAmmo ?? 0}
+            weaponMaxAmmo={me?.weaponMaxAmmo ?? 0}
             itemType={me?.itemType ?? null}
           />
         );

@@ -17,6 +17,7 @@ export interface HudPlayerSnapshot {
   stocks: number;
   weaponType: string | null;
   weaponAmmo: number;
+  weaponMaxAmmo: number;
   itemType: string | null;
   giant: boolean;
 }
@@ -48,7 +49,8 @@ function buildHudSnapshot(state: GameState, banner: string | null): HudSnapshot 
       percent: Math.floor(p.percent),
       stocks: p.stocks,
       weaponType: p.weapon?.type ?? null,
-      weaponAmmo: p.weapon ? (p.weapon.type === 'dryer' ? Math.ceil(p.weapon.ammo) : p.weapon.ammo) : 0,
+      weaponAmmo: p.weapon ? (p.weapon.type === 'dryer' ? p.weapon.ammo : p.weapon.ammo) : 0,
+      weaponMaxAmmo: p.weapon ? p.weapon.maxAmmo : 0,
       itemType: p.item,
       giant: p.giantTimer > 0,
     })),

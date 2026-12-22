@@ -500,6 +500,14 @@ body,
   cursor: pointer;
 }
 
+.ammo-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+}
+
 .touch-icon {
   width: 28px;
   height: 28px;

@@ -5,7 +5,78 @@ import { sfx } from '../client/audio/sfx';
 interface TouchControlsProps {
   touchState: TouchInputState;
   weaponType?: string | null;
+  weaponAmmo?: number;
+  weaponMaxAmmo?: number;
   itemType?: string | null;
+}
+
+/**
+ * 무기 잔탄/게이지 원형 테두리 링
+ * - 야구방망이(3칸), 새총(5칸): 사용 횟수만큼 균등 분할, 쓸 때마다 1칸씩 소모
+ * - 드라이기(3초): 연속 원형 게이지로 감소
+ */
+function WeaponAmmoRing({
+  weaponType,
+  ammo,
+  maxAmmo,
+}: {
+  weaponType: string;
+  ammo: number;
+  maxAmmo: number;
+}) {
+  if (maxAmmo <= 0) return null;
+  const r = 27;
+  const cx = 30;
+  const cy = 30;
+  const circ = 2 * Math.PI * r;
+
+  if (weaponType === 'dryer') {
+    const ratio = Math.max(0, Math.min(1, ammo / maxAmmo));
+    const dashLen = circ * ratio;
+    return (
+      <svg viewBox="0 0 60 60" className="ammo-ring" aria-hidden="true">
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(31,30,27,0.16)" strokeWidth="3.5" />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.5"
+          strokeDasharray={`${dashLen} ${circ}`}
+          strokeLinecap="round"
+          transform={`rotate(-90 ${cx} ${cy})`}
+        />
+      </svg>
+    );
+  }
+
+  const count = Math.max(1, Math.round(maxAmmo));
+  const gap = count > 1 ? 6 : 0;
+  const segLen = Math.max(2, (circ - gap * count) / count);
+
+  return (
+    <svg viewBox="0 0 60 60" className="ammo-ring" aria-hidden="true">
+      {Array.from({ length: count }).map((_, i) => {
+        const filled = i < Math.ceil(ammo);
+        const startDeg = -90 + (i * 360) / count + (gap / circ) * 180;
+        return (
+          <circle
+            key={i}
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill="none"
+            stroke={filled ? 'currentColor' : 'rgba(31,30,27,0.18)'}
+            strokeWidth="3.8"
+            strokeDasharray={`${segLen} ${circ}`}
+            strokeLinecap="round"
+            transform={`rotate(${startDeg} ${cx} ${cy})`}
+          />
+        );
+      })}
+    </svg>
+  );
 }
 
 function ShoeIcon() {
@@ -75,7 +146,13 @@ function ItemIcon({ type }: { type: string }) {
   return null;
 }
 
-export function TouchControls({ touchState, weaponType, itemType }: TouchControlsProps) {
+export function TouchControls({
+  touchState,
+  weaponType,
+  weaponAmmo = 0,
+  weaponMaxAmmo = 0,
+  itemType,
+}: TouchControlsProps) {
   const dpadRef = useRef<HTMLDivElement | null>(null);
   const [pressed, setPressed] = useState<Record<TouchButtonId, boolean>>({
     left: false,
@@ -192,6 +269,13 @@ export function TouchControls({ touchState, weaponType, itemType }: TouchControl
           aria-label="공격"
           {...bindAction('attack')}
         >
+          {weaponType && weaponMaxAmmo > 0 && (
+            <WeaponAmmoRing
+              weaponType={weaponType}
+              ammo={weaponAmmo}
+              maxAmmo={weaponMaxAmmo}
+            />
+          )}
           {weaponType ? <WeaponIcon type={weaponType} /> : '공격'}
         </button>
         <button

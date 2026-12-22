@@ -9,6 +9,7 @@ import {
 import {
   applyPlayerMovement,
   resolvePlayerPlatforms,
+  resolvePlayerSeparation,
   updatePlayerAnimState,
 } from './physics';
 import { updateCrates, updatePlayerWeaponsAndItems } from './items';
@@ -96,7 +97,8 @@ export function stepGame(
     }
   }
 
-  // 2) 무기/아이템/상자/투사체 업데이트
+  // 2) 플레이어 간 가벼운 밀어내기 & 무기/아이템/상자/투사체 업데이트
+  resolvePlayerSeparation(state.players);
   for (const player of state.players) {
     if (!player.alive) continue;
     const input = inputs[player.id] ?? EMPTY_INPUT;

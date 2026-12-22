@@ -79,6 +79,52 @@ export class CanvasRenderer {
       drawPlayer(ctx, player, alpha);
     }
 
+    // 화면 밖 복귀 인디케이터 (아직 KO 전일 때 가장자리 마커 표시)
+    for (const player of state.players) {
+      if (!player.alive) continue;
+      const px = player.pos.x;
+      const py = player.pos.y;
+      const r = player.baseRadius * player.scale;
+      const outside =
+        px < -r * 0.4 ||
+        px > WORLD_WIDTH + r * 0.4 ||
+        py < -r * 0.4 ||
+        py > WORLD_HEIGHT + r * 0.4;
+      if (!outside) continue;
+
+      const mx = Math.max(30, Math.min(WORLD_WIDTH - 30, px));
+      const my = Math.max(30, Math.min(WORLD_HEIGHT - 30, py));
+      const ang = Math.atan2(py - my, px - mx);
+
+      ctx.save();
+      ctx.translate(mx, my);
+      // 방향 화살표
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.fillStyle = player.accentColor;
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(12, -7);
+      ctx.lineTo(12, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      // 미니 원형 마커
+      ctx.fillStyle = player.color;
+      ctx.strokeStyle = '#1F1E1B';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1F1E1B';
+      ctx.font = '800 9px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(player.id.toUpperCase(), 0, 0.5);
+      ctx.restore();
+    }
+
     // 타격 파티클/링
     this.effects.draw(ctx);
 
