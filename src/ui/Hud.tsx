@@ -25,29 +25,38 @@ function formatTime(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function getPercentColor(percent: number): string {
+  if (percent >= 120) return '#B82921';
+  if (percent >= 80) return '#D94E2A';
+  if (percent >= 40) return '#C47D18';
+  return '#1F1E1B';
+}
+
 export function Hud({ hud, rttMs }: HudProps) {
   if (hud.players.length === 0) return null;
-  const isCompact = hud.players.length > 2;
 
   return (
-    <header className={`hud ${isCompact ? 'hud-multi' : ''}`} aria-label="게임 상태">
-      <div className="hud-top-bar">
+    <>
+      <div className="hud-top-bar" aria-label="타이머">
         <div className="hud-timer-pill">
           <span className="hud-timer-text">{formatTime(hud.elapsedSeconds)}</span>
           {typeof rttMs === 'number' && <span className="hud-ping-inline">{rttMs}ms</span>}
         </div>
       </div>
 
-      <div className={isCompact ? 'hud-multi-row' : 'hud-duo-row'}>
-        {hud.players.map((p, idx) => {
-          const isRight = !isCompact && idx === 1;
-          return (
-            <div
-              key={p.id}
-              className={`hud-overlay-player ${isCompact ? 'hud-overlay-compact' : ''} ${isRight ? 'is-right' : ''}`}
-            >
-              <div className="hud-top">
-                <span className="hud-name" style={{ color: p.accentColor }}>
+      <footer className="hud-bottom-dock" aria-label="플레이어 상태">
+        {hud.players.map((p) => (
+          <div key={p.id} className="smash-plate" style={{ borderBottomColor: p.accentColor }}>
+            <div className="smash-plate-head">
+              <div
+                className="smash-mini-avatar"
+                style={{ backgroundColor: p.color }}
+                aria-hidden="true"
+              >
+                •_•
+              </div>
+              <div className="smash-plate-meta">
+                <span className="smash-plate-name" style={{ color: p.accentColor }}>
                   {p.name}
                 </span>
                 <div className="hud-stocks" aria-label={`남은 목숨 ${p.stocks}`}>
@@ -63,19 +72,26 @@ export function Hud({ hud, rttMs }: HudProps) {
                   ))}
                 </div>
               </div>
-              <div className="hud-percent" style={{ color: p.accentColor }}>
-                {p.percent}%
-              </div>
-              <div className={`hud-slots ${isRight ? 'hud-slots-right' : ''}`}>
-                <span className="slot-chip">
-                  {p.weaponType ? `${WEAPON_LABELS[p.weaponType]} ${p.weaponAmmo}` : '주먹'}
-                </span>
+            </div>
+
+            <div className="smash-plate-percent" style={{ color: getPercentColor(p.percent) }}>
+              {p.percent}
+              <span className="smash-plate-unit">%</span>
+            </div>
+
+            {(p.weaponType || p.itemType) && (
+              <div className="smash-plate-chips">
+                {p.weaponType && (
+                  <span className="slot-chip">
+                    {WEAPON_LABELS[p.weaponType]} {p.weaponAmmo}
+                  </span>
+                )}
                 {p.itemType && <span className="slot-chip slot-item">{ITEM_LABELS[p.itemType]}</span>}
               </div>
-            </div>
-          );
-        })}
-      </div>
-    </header>
+            )}
+          </div>
+        ))}
+      </footer>
+    </>
   );
 }
