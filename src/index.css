@@ -146,7 +146,8 @@ body,
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
-  .soft-card-title {
+  .soft-card-title,
+  .soft-card-lobby {
     width: 100%;
     max-width: 920px;
     min-height: min(310px, calc(100dvh - 28px));
@@ -157,13 +158,24 @@ body,
     padding: 28px 40px;
   }
 
-  .soft-card-title .mascot {
+  .soft-card-lobby .soft-room-code {
+    margin-top: 16px;
+    margin-bottom: 0;
+  }
+
+  .soft-card-lobby .soft-slot-row {
+    padding: 16px 14px;
+  }
+
+  .soft-card-title .mascot,
+  .soft-card-lobby .mascot {
     width: 58px;
     height: 58px;
     font-size: 16px;
   }
 
-  .soft-card-title .soft-title {
+  .soft-card-title .soft-title,
+  .soft-card-lobby .soft-title {
     font-size: 28px;
   }
 
@@ -173,7 +185,8 @@ body,
   }
 
   .soft-card-title .soft-input,
-  .soft-card-title .soft-btn {
+  .soft-card-title .soft-btn,
+  .soft-card-lobby .soft-btn {
     padding: 15px 18px;
     font-size: 16px;
   }
