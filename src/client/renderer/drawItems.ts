@@ -131,6 +131,34 @@ export function drawDroppedObject(
     ctx.arc(0, 0, obj.radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+  } else if (obj.kind === 'water') {
+    ctx.fillStyle = '#5BA3D0';
+    ctx.strokeStyle = '#1F1E1B';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, obj.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (obj.kind === 'bubble') {
+    ctx.fillStyle = 'rgba(142, 197, 232, 0.36)';
+    ctx.strokeStyle = '#5BA3D0';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, obj.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.arc(-4, -5, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (obj.kind === 'glue') {
+    ctx.fillStyle = 'rgba(244, 218, 107, 0.85)';
+    ctx.strokeStyle = INK_COLOR;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, obj.radius, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   } else if (obj.kind === 'banana_trap') {
     ctx.fillStyle = '#F2D04E';
     ctx.strokeStyle = INK_COLOR;

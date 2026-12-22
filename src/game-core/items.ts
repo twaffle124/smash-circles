@@ -23,8 +23,22 @@ import { nextRandom, randomRange } from './rng';
 import { applyKnockback, rectsOverlap } from './combat';
 import { getPlayerRadius } from './physics';
 
-const WEAPON_POOL: WeaponType[] = ['bat', 'slingshot', 'dryer'];
-const ITEM_POOL: ItemType[] = ['banana', 'bomb', 'mushroom'];
+const WEAPON_POOL: WeaponType[] = [
+  'bat',
+  'slingshot',
+  'dryer',
+  'watergun',
+  'broom',
+  'balloon_sword',
+];
+const ITEM_POOL: ItemType[] = [
+  'banana',
+  'bomb',
+  'mushroom',
+  'umbrella',
+  'glue',
+  'bubble',
+];
 
 export function allocateId(state: GameState, prefix: string): string {
   state.nextEntityId += 1;
@@ -133,12 +147,31 @@ export function grantCrateReward(
         ammo: ATTACK_STATS.slingshot.ammo,
         maxAmmo: ATTACK_STATS.slingshot.ammo,
       };
-    } else {
+    } else if (wType === 'dryer') {
       player.weapon = {
         type: 'dryer',
         ammo: ATTACK_STATS.dryer.ammoSeconds,
         maxAmmo: ATTACK_STATS.dryer.ammoSeconds,
       };
+    } else if (wType === 'watergun') {
+      player.weapon = {
+        type: 'watergun',
+        ammo: ATTACK_STATS.watergun.ammo,
+        maxAmmo: ATTACK_STATS.watergun.ammo,
+      };
+    } else if (wType === 'broom') {
+      player.weapon = {
+        type: 'broom',
+        ammo: ATTACK_STATS.broom.ammo,
+        maxAmmo: ATTACK_STATS.broom.ammo,
+      };
+    } else if (wType === 'balloon_sword') {
+      player.weapon = {
+        type: 'balloon_sword',
+        ammo: 3,
+        maxAmmo: 3,
+      };
+      player.balloonCharge = 0;
     }
   } else {
     player.item = crate.rewardType as ItemType;
@@ -292,6 +325,47 @@ export function updatePlayerWeaponsAndItems(
         if (player.weapon.ammo <= 0) {
           player.weapon = null;
         }
+      } else if (player.weapon?.type === 'watergun') {
+        player.attackKind = 'watergun';
+        player.attackActiveTimer = 0.08;
+        player.attackCooldown = ATTACK_STATS.watergun.cooldown;
+        player.weapon.ammo -= 1;
+        const r = getPlayerRadius(player);
+        state.objects.push({
+          id: allocateId(state, 'water'),
+          ownerId: player.id,
+          kind: 'water',
+          pos: { x: player.pos.x + player.facing * (r + 12), y: player.pos.y - 2 },
+          prevPos: { x: player.pos.x + player.facing * (r + 12), y: player.pos.y - 2 },
+          vel: { x: player.facing * ATTACK_STATS.watergun.speed, y: -18 },
+          radius: ATTACK_STATS.watergun.radius,
+          timer: ATTACK_STATS.watergun.ttl,
+          selfGraceTimer: 0.15,
+          grounded: false,
+          rotation: 0,
+        });
+        state.events.push({ kind: 'slingshot_fire', x: player.pos.x + player.facing * (r + 10), y: player.pos.y });
+        if (player.weapon.ammo <= 0) {
+          player.weapon = null;
+        }
+      } else if (player.weapon?.type === 'broom') {
+        player.attackKind = 'broom';
+        player.attackAimY = input.aimY ?? 0;
+        player.attackActiveTimer = ATTACK_STATS.broom.activeTime;
+        player.attackCooldown = ATTACK_STATS.broom.cooldown;
+        player.attackHitIds = [];
+        player.weapon.ammo -= 1;
+        state.events.push({ kind: 'punch', x: player.pos.x + player.facing * 42, y: player.pos.y });
+        if (player.weapon.ammo <= 0) {
+          player.weapon = null;
+        }
+      } else if (player.weapon?.type === 'balloon_sword') {
+        player.attackKind = 'balloon_sword';
+        player.attackAimY = input.aimY ?? 0;
+        player.attackActiveTimer = ATTACK_STATS.balloon_sword.activeTime;
+        player.attackCooldown = ATTACK_STATS.balloon_sword.cooldown;
+        player.attackHitIds = [];
+        state.events.push({ kind: 'punch', x: player.pos.x + player.facing * 36, y: player.pos.y });
       } else if (player.weapon?.type === 'slingshot') {
         player.attackKind = 'slingshot';
         player.attackActiveTimer = 0.14;
@@ -330,12 +404,31 @@ export function updatePlayerWeaponsAndItems(
       }
     }
 
-    // 근접 히트박스 판정 (주먹 / 방망이)
+    // 근접 히트박스 판정 (주먹 / 방망이 / 빗자루 / 풍선검)
     if (
       player.attackActiveTimer > 0 &&
-      (player.attackKind === 'punch' || player.attackKind === 'bat')
+      (player.attackKind === 'punch' ||
+        player.attackKind === 'bat' ||
+        player.attackKind === 'broom' ||
+        player.attackKind === 'balloon_sword')
     ) {
-      const stats = player.attackKind === 'bat' ? ATTACK_STATS.bat : ATTACK_STATS.punch;
+      const charge = Math.min(2, Math.max(0, player.balloonCharge));
+      const stats =
+        player.attackKind === 'bat'
+          ? ATTACK_STATS.bat
+          : player.attackKind === 'broom'
+            ? ATTACK_STATS.broom
+            : player.attackKind === 'balloon_sword'
+              ? {
+                  damage: ATTACK_STATS.balloon_sword.damage[charge],
+                  baseKb: ATTACK_STATS.balloon_sword.baseKb[charge],
+                  kbScale: ATTACK_STATS.balloon_sword.kbScale[charge],
+                  angleRad: -0.45,
+                  range: ATTACK_STATS.balloon_sword.range[charge],
+                  height: ATTACK_STATS.balloon_sword.height[charge],
+                  hitstop: ATTACK_STATS.balloon_sword.hitstop[charge],
+                }
+              : ATTACK_STATS.punch;
       const aimY: -1 | 0 | 1 = player.attackAimY ?? input.aimY ?? 0;
       const box = getMeleeBox(player, stats.range, stats.height, aimY);
 
@@ -385,12 +478,38 @@ export function updatePlayerWeaponsAndItems(
           });
           if (hit) {
             player.attackHitIds.push(target.id);
-            state.events.push({
-              kind: player.attackKind === 'bat' ? 'bat_hit' : 'punch',
-              x: (player.pos.x + target.pos.x) / 2,
-              y: (player.pos.y + target.pos.y) / 2,
-              intensity: player.attackKind === 'bat' ? 1.5 : 0.7,
-            });
+            if (player.attackKind === 'balloon_sword') {
+              if (player.balloonCharge >= 2) {
+                // 3타째 폭발! 반동 + 무기 소멸
+                player.vel.x -= player.facing * ATTACK_STATS.balloon_sword.recoilVx;
+                player.balloonCharge = 0;
+                player.weapon = null;
+                state.events.push({
+                  kind: 'bomb_explode',
+                  x: (player.pos.x + target.pos.x) / 2,
+                  y: (player.pos.y + target.pos.y) / 2,
+                  intensity: 1.4,
+                });
+              } else {
+                player.balloonCharge += 1;
+                if (player.weapon?.type === 'balloon_sword') {
+                  player.weapon.ammo = Math.max(1, 3 - player.balloonCharge);
+                }
+                state.events.push({
+                  kind: 'punch',
+                  x: (player.pos.x + target.pos.x) / 2,
+                  y: (player.pos.y + target.pos.y) / 2,
+                  intensity: 0.9,
+                });
+              }
+            } else {
+              state.events.push({
+                kind: player.attackKind === 'bat' || player.attackKind === 'broom' ? 'bat_hit' : 'punch',
+                x: (player.pos.x + target.pos.x) / 2,
+                y: (player.pos.y + target.pos.y) / 2,
+                intensity: player.attackKind === 'bat' ? 1.5 : player.attackKind === 'broom' ? 1.3 : 0.7,
+              });
+            }
           }
         }
       }
@@ -408,13 +527,14 @@ export function updatePlayerWeaponsAndItems(
     const r = getPlayerRadius(player);
 
     if (item === 'banana') {
+      // 앞으로 투사체처럼 던지고 바닥에 닿으면 설치
       state.objects.push({
         id: allocateId(state, 'banana'),
         ownerId: player.id,
         kind: 'banana_trap',
-        pos: { x: player.pos.x, y: player.pos.y + r - 10 },
-        prevPos: { x: player.pos.x, y: player.pos.y + r - 10 },
-        vel: { x: player.facing * 90, y: -120 },
+        pos: { x: player.pos.x + player.facing * (r + 8), y: player.pos.y - 6 },
+        prevPos: { x: player.pos.x + player.facing * (r + 8), y: player.pos.y - 6 },
+        vel: { x: player.facing * ATTACK_STATS.banana.throwVx, y: ATTACK_STATS.banana.throwVy },
         radius: ATTACK_STATS.banana.radius,
         timer: ATTACK_STATS.banana.ttl,
         selfGraceTimer: ATTACK_STATS.banana.selfGrace,
@@ -422,6 +542,39 @@ export function updatePlayerWeaponsAndItems(
         rotation: 0,
       });
       state.events.push({ kind: 'banana_place', x: player.pos.x, y: player.pos.y + r });
+    } else if (item === 'umbrella') {
+      player.umbrellaTimer = ATTACK_STATS.umbrella.duration;
+      state.events.push({ kind: 'mushroom_use', x: player.pos.x, y: player.pos.y });
+    } else if (item === 'glue') {
+      state.objects.push({
+        id: allocateId(state, 'glue'),
+        ownerId: player.id,
+        kind: 'glue',
+        pos: { x: player.pos.x, y: player.pos.y + r - 4 },
+        prevPos: { x: player.pos.x, y: player.pos.y + r - 4 },
+        vel: { x: 0, y: 0 },
+        radius: ATTACK_STATS.glue.radius,
+        timer: ATTACK_STATS.glue.ttl,
+        selfGraceTimer: ATTACK_STATS.glue.selfGrace,
+        grounded: false,
+        rotation: 0,
+      });
+      state.events.push({ kind: 'banana_place', x: player.pos.x, y: player.pos.y + r });
+    } else if (item === 'bubble') {
+      state.objects.push({
+        id: allocateId(state, 'bubble'),
+        ownerId: player.id,
+        kind: 'bubble',
+        pos: { x: player.pos.x + player.facing * (r + 14), y: player.pos.y - 4 },
+        prevPos: { x: player.pos.x + player.facing * (r + 14), y: player.pos.y - 4 },
+        vel: { x: player.facing * ATTACK_STATS.bubble.speed, y: -18 },
+        radius: ATTACK_STATS.bubble.radius,
+        timer: ATTACK_STATS.bubble.ttl,
+        selfGraceTimer: ATTACK_STATS.bubble.selfGrace,
+        grounded: false,
+        rotation: 0,
+      });
+      state.events.push({ kind: 'slingshot_fire', x: player.pos.x + player.facing * (r + 12), y: player.pos.y });
     } else if (item === 'bomb') {
       state.objects.push({
         id: allocateId(state, 'bomb'),

@@ -120,6 +120,60 @@ export function drawPlayer(
   // 무기/공격 비주얼
   drawHeldWeaponOrAttack(ctx, player, r);
 
+  // 우산 방어막 (정면)
+  if (player.umbrellaTimer > 0) {
+    ctx.save();
+    ctx.translate(player.facing * (r + 12), 0);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.95, player.facing === 1 ? -Math.PI * 0.48 : Math.PI * 0.52, player.facing === 1 ? Math.PI * 0.48 : Math.PI * 1.48);
+    ctx.strokeStyle = '#5BA3D0';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = INK_COLOR;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 상태 표시: 감속(물방울), 딱풀(발밑 노란 자국), 비눗방울(투명 원)
+  if (player.slowTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = '#5BA3D0';
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.arc(i * 12, -r - 4 + ((player.animTime * 40 + i * 7) % 10), 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (player.rootedTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(244, 218, 107, 0.85)';
+    ctx.strokeStyle = INK_COLOR;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, r + 1, r * 0.95, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (player.bubbledTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(142, 197, 232, 0.28)';
+    ctx.strokeStyle = '#5BA3D0';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath();
+    ctx.arc(-r * 0.45, -r * 0.5, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   ctx.restore();
 
   // 머리 위 작은 P1/P2 라벨
@@ -171,7 +225,58 @@ function drawHeldWeaponOrAttack(
   const wType = player.weapon?.type;
   if (!wType && player.attackKind !== 'bat') return;
 
-  if (wType === 'bat' || player.attackKind === 'bat') {
+  if (wType === 'watergun') {
+    ctx.save();
+    ctx.translate(dir * (r + 4), 2);
+    ctx.fillStyle = '#5BA3D0';
+    ctx.strokeStyle = INK_COLOR;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(dir === 1 ? 0 : -22, -6, 22, 11, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#8EC5E8';
+    ctx.fillRect(dir === 1 ? 5 : -10, 4, 6, 8);
+    ctx.restore();
+  } else if (wType === 'broom' || player.attackKind === 'broom') {
+    ctx.save();
+    const swinging = player.attackActiveTimer > 0 && player.attackKind === 'broom';
+    ctx.translate(dir * r * 0.55, 2);
+    ctx.rotate(swinging ? dir * 0.35 : dir * -0.45);
+    ctx.strokeStyle = '#8C6239';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(dir * 38, 0);
+    ctx.stroke();
+    ctx.fillStyle = '#E6C27A';
+    ctx.strokeStyle = INK_COLOR;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dir * 34, -8);
+    ctx.lineTo(dir * 52, -11);
+    ctx.lineTo(dir * 52, 11);
+    ctx.lineTo(dir * 34, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (wType === 'balloon_sword' || player.attackKind === 'balloon_sword') {
+    const scale = 1 + player.balloonCharge * 0.32;
+    const swinging = player.attackActiveTimer > 0 && player.attackKind === 'balloon_sword';
+    ctx.save();
+    ctx.translate(dir * r * 0.55, 0);
+    ctx.rotate(swinging ? dir * 0.75 : dir * -0.35);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = player.balloonCharge >= 2 ? '#E05347' : '#F29A8C';
+    ctx.strokeStyle = INK_COLOR;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.roundRect(dir === 1 ? 0 : -38, -7, 38, 14, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (wType === 'bat' || player.attackKind === 'bat') {
     const swinging = player.attackActiveTimer > 0 && player.attackKind === 'bat';
     const aimY = swinging ? player.attackAimY ?? 0 : 0;
     if (swinging) {

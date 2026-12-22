@@ -106,6 +106,30 @@ function WeaponIcon({ type }: { type: string }) {
       </svg>
     );
   }
+  if (type === 'watergun') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <rect x="4" y="8" width="14" height="6" rx="2" fill="#5BA3D0" stroke="currentColor" strokeWidth="1.6" />
+        <rect x="7" y="14" width="4" height="5" rx="1" fill="#8EC5E8" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="20" cy="11" r="1.8" fill="#5BA3D0" />
+      </svg>
+    );
+  }
+  if (type === 'broom') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <path d="M5 19l9-9" stroke="#8C6239" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M12 8l4-4 4 4-4 4z" fill="#E6C27A" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (type === 'balloon_sword') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <path d="M6 18l10-10a3 3 0 1 1 4 4L10 22z" fill="#F29A8C" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    );
+  }
   if (type === 'dryer') {
     return (
       <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
@@ -132,6 +156,30 @@ function ItemIcon({ type }: { type: string }) {
         <circle cx="11" cy="14" r="6" fill="currentColor" />
         <path d="M14 9l3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         <circle cx="18.5" cy="4.5" r="2" fill="#E05347" />
+      </svg>
+    );
+  }
+  if (type === 'umbrella') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <path d="M4 12a8 8 0 0 1 16 0z" fill="#8EC5E8" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M12 12v6a2 2 0 0 1-4 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (type === 'glue') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <ellipse cx="12" cy="15" rx="7" ry="4" fill="#F4DA6B" stroke="currentColor" strokeWidth="1.8" />
+        <rect x="9" y="6" width="6" height="8" rx="1.5" fill="#F7F6F2" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+  if (type === 'bubble') {
+    return (
+      <svg viewBox="0 0 24 24" className="touch-icon" aria-hidden="true">
+        <circle cx="12" cy="12" r="7" fill="rgba(142,197,232,0.5)" stroke="#5BA3D0" strokeWidth="2" />
+        <circle cx="9.5" cy="9.5" r="2" fill="#FFFFFF" />
       </svg>
     );
   }

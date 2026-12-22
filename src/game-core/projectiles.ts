@@ -61,7 +61,7 @@ export function updateDroppedObjects(state: GameState, dt: number): void {
       }
       if (hitCrate) continue;
 
-      // 플레이어 맞춤
+      // 플레이어 맞춤 (우산 펼친 정면 투사체는 방어)
       let consumed = false;
       for (const target of state.players) {
         if (!target.alive) continue;
@@ -69,6 +69,12 @@ export function updateDroppedObjects(state: GameState, dt: number): void {
         const tr = getPlayerRadius(target);
         const dist = Math.hypot(target.pos.x - obj.pos.x, target.pos.y - obj.pos.y);
         if (dist <= tr + obj.radius) {
+          if (target.umbrellaTimer > 0 && Math.sign(obj.vel.x) === -target.facing) {
+            state.events.push({ kind: 'land', x: obj.pos.x, y: obj.pos.y });
+            state.objects.splice(i, 1);
+            consumed = true;
+            break;
+          }
           const owner = state.players.find((p) => p.id === obj.ownerId) ?? null;
           const dirX = Math.sign(obj.vel.x) || 1;
           const hit = applyKnockback(state, owner, target, {
@@ -88,6 +94,104 @@ export function updateDroppedObjects(state: GameState, dt: number): void {
         }
       }
       if (consumed) continue;
+    } else if (obj.kind === 'water') {
+      if (obj.timer <= 0) {
+        state.objects.splice(i, 1);
+        continue;
+      }
+      obj.vel.y += 180 * dt;
+      obj.pos.x += obj.vel.x * dt;
+      obj.pos.y += obj.vel.y * dt;
+
+      let consumed = false;
+      for (const target of state.players) {
+        if (!target.alive) continue;
+        if (target.id === obj.ownerId && obj.selfGraceTimer > 0) continue;
+        const tr = getPlayerRadius(target);
+        if (Math.hypot(target.pos.x - obj.pos.x, target.pos.y - obj.pos.y) <= tr + obj.radius) {
+          if (target.umbrellaTimer > 0 && Math.sign(obj.vel.x) === -target.facing) {
+            state.objects.splice(i, 1);
+            consumed = true;
+            break;
+          }
+          const owner = state.players.find((p) => p.id === obj.ownerId) ?? null;
+          const dirX = Math.sign(obj.vel.x) || 1;
+          const hit = applyKnockback(state, owner, target, {
+            damage: ATTACK_STATS.watergun.damage,
+            baseKb: ATTACK_STATS.watergun.baseKb,
+            kbScale: ATTACK_STATS.watergun.kbScale,
+            dirX,
+            dirY: -0.15,
+          });
+          if (hit) {
+            target.slowTimer = Math.max(target.slowTimer, ATTACK_STATS.watergun.slowDuration);
+            state.events.push({ kind: 'slingshot_hit', x: obj.pos.x, y: obj.pos.y });
+            state.objects.splice(i, 1);
+            consumed = true;
+            break;
+          }
+        }
+      }
+      if (consumed) continue;
+    } else if (obj.kind === 'bubble') {
+      if (obj.timer <= 0) {
+        state.objects.splice(i, 1);
+        continue;
+      }
+      obj.pos.x += obj.vel.x * dt;
+      obj.pos.y += (obj.vel.y + Math.sin(obj.timer * 5) * 28) * dt;
+
+      let consumed = false;
+      for (const target of state.players) {
+        if (!target.alive) continue;
+        if (target.id === obj.ownerId && obj.selfGraceTimer > 0) continue;
+        const tr = getPlayerRadius(target);
+        if (Math.hypot(target.pos.x - obj.pos.x, target.pos.y - obj.pos.y) <= tr + obj.radius) {
+          if (target.umbrellaTimer > 0 && Math.sign(obj.vel.x) === -target.facing) {
+            state.objects.splice(i, 1);
+            consumed = true;
+            break;
+          }
+          target.bubbledTimer = ATTACK_STATS.bubble.trapDuration;
+          state.events.push({ kind: 'slingshot_fire', x: obj.pos.x, y: obj.pos.y });
+          state.objects.splice(i, 1);
+          consumed = true;
+          break;
+        }
+      }
+      if (consumed) continue;
+    } else if (obj.kind === 'glue') {
+      if (obj.timer <= 0) {
+        state.objects.splice(i, 1);
+        continue;
+      }
+      if (!obj.grounded) {
+        obj.vel.y += GRAVITY * dt;
+        obj.pos.y += obj.vel.y * dt;
+        for (const plat of state.platforms) {
+          const withinX = obj.pos.x + 16 > plat.x && obj.pos.x - 16 < plat.x + plat.w;
+          if (withinX && obj.prevPos.y <= plat.y + 8 && obj.pos.y >= plat.y) {
+            obj.pos.y = plat.y - 3;
+            obj.vel.y = 0;
+            obj.grounded = true;
+            break;
+          }
+        }
+      }
+      for (const target of state.players) {
+        if (!target.alive) continue;
+        if (target.id === obj.ownerId && obj.selfGraceTimer > 0) continue;
+        if (target.glueImmuneTimer > 0) continue;
+        const tr = getPlayerRadius(target);
+        if (
+          Math.abs(target.pos.x - obj.pos.x) <= obj.radius &&
+          Math.abs(target.pos.y + tr - obj.pos.y) <= 22
+        ) {
+          target.rootedTimer = ATTACK_STATS.glue.rootDuration;
+          target.glueImmuneTimer = ATTACK_STATS.glue.retriggerCooldown;
+          target.vel.x = 0;
+        }
+      }
     } else if (obj.kind === 'banana_trap') {
       if (obj.timer <= 0) {
         state.objects.splice(i, 1);

@@ -41,6 +41,15 @@ export function applyKnockback(
   target.vel.x = nx * knockback;
   target.vel.y = ny * knockback;
   target.grounded = false;
+  // 대미지 입으면 점프 횟수 초기화
+  target.jumpsLeft = 2;
+
+  // 비눗방울에 갇힌 상태에서 공격받으면 추가 넉백과 함께 즉시 해제
+  if (target.bubbledTimer > 0) {
+    target.bubbledTimer = 0;
+    target.vel.x *= 1.2;
+    target.vel.y = Math.min(target.vel.y, -260) * 1.15;
+  }
 
   const hitstun = Math.max(spec.minHitstun ?? 0, Math.min(0.85, 0.1 + knockback / 1900));
   target.hitstunTimer = Math.max(target.hitstunTimer, hitstun);

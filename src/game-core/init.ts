@@ -53,6 +53,12 @@ function createPlayer(
     item: null,
     giantTimer: 0,
     slipTimer: 0,
+    slowTimer: 0,
+    umbrellaTimer: 0,
+    rootedTimer: 0,
+    bubbledTimer: 0,
+    glueImmuneTimer: 0,
+    balloonCharge: 0,
     respawnTimer: 0,
 
     alive: true,

@@ -1,6 +1,18 @@
 export type GameMode = 'local2p' | 'ai';
-export type WeaponType = 'bat' | 'slingshot' | 'dryer';
-export type ItemType = 'banana' | 'bomb' | 'mushroom';
+export type WeaponType =
+  | 'bat'
+  | 'slingshot'
+  | 'dryer'
+  | 'watergun'
+  | 'broom'
+  | 'balloon_sword';
+export type ItemType =
+  | 'banana'
+  | 'bomb'
+  | 'mushroom'
+  | 'umbrella'
+  | 'glue'
+  | 'bubble';
 export type PlatformKind = 'solid' | 'oneway';
 export type GamePhase = 'playing' | 'paused' | 'ended';
 export type PlayerAnimState =
@@ -74,7 +86,15 @@ export interface PlayerState {
   hitstunTimer: number;
   attackCooldown: number;
   attackActiveTimer: number;
-  attackKind: 'none' | 'punch' | 'bat' | 'slingshot' | 'dryer';
+  attackKind:
+    | 'none'
+    | 'punch'
+    | 'bat'
+    | 'slingshot'
+    | 'dryer'
+    | 'watergun'
+    | 'broom'
+    | 'balloon_sword';
   attackAimY?: -1 | 0 | 1;
   attackHitIds: string[];
   attackTriggered: boolean;
@@ -87,6 +107,12 @@ export interface PlayerState {
   item: ItemType | null;
   giantTimer: number;
   slipTimer: number;
+  slowTimer: number;
+  umbrellaTimer: number;
+  rootedTimer: number;
+  bubbledTimer: number;
+  glueImmuneTimer: number;
+  balloonCharge: number;
   respawnTimer: number;
 
   alive: boolean;
@@ -113,7 +139,10 @@ export interface CrateState {
 export type DroppedObjectKind =
   | 'slingshot_stone'
   | 'banana_trap'
-  | 'time_bomb';
+  | 'time_bomb'
+  | 'water'
+  | 'bubble'
+  | 'glue';
 
 export interface DroppedObject {
   id: string;

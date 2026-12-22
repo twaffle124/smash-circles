@@ -47,6 +47,23 @@ export function applyPlayerMovement(
     player.dropThroughTimer = Math.max(0, player.dropThroughTimer - dt);
   }
   if (player.slipTimer > 0) player.slipTimer = Math.max(0, player.slipTimer - dt);
+  if (player.slowTimer > 0) player.slowTimer = Math.max(0, player.slowTimer - dt);
+  if (player.umbrellaTimer > 0) player.umbrellaTimer = Math.max(0, player.umbrellaTimer - dt);
+  if (player.rootedTimer > 0) player.rootedTimer = Math.max(0, player.rootedTimer - dt);
+  if (player.glueImmuneTimer > 0) player.glueImmuneTimer = Math.max(0, player.glueImmuneTimer - dt);
+  if (player.bubbledTimer > 0) {
+    player.bubbledTimer = Math.max(0, player.bubbledTimer - dt);
+    // 비눗방울 부유 상태: 천천히 위로 떠오름
+    player.vel.x *= 0.92;
+    player.vel.y = -95;
+    player.grounded = false;
+    player.pos.x += player.vel.x * dt;
+    player.pos.y += player.vel.y * dt;
+    if (player.bubbledTimer === 0) {
+      player.vel.y = -240;
+    }
+    return false;
+  }
 
   // 코요테 타임 & 점프 입력 버퍼
   if (player.grounded) {
@@ -61,23 +78,29 @@ export function applyPlayerMovement(
   }
 
   const canControl = player.hitstunTimer <= 0 && player.slipTimer <= 0;
+  const speedMult = player.slowTimer > 0 ? 0.7 : 1.0;
 
   if (canControl) {
     if (input.moveX !== 0) {
       player.facing = input.moveX;
     }
 
-    const accel = player.grounded ? GROUND_ACCEL : AIR_ACCEL;
-    const targetVx = input.moveX * MOVE_MAX_SPEED;
-    if (input.moveX !== 0) {
-      // 빠른 속도(넉백 등)를 유지하면서도 같은 방향으로는 제한
-      const sameDir = Math.sign(player.vel.x) === input.moveX;
-      if (!sameDir || Math.abs(player.vel.x) < MOVE_MAX_SPEED) {
-        player.vel.x = approach(player.vel.x, targetVx, accel * dt);
-      }
+    if (player.rootedTimer > 0) {
+      // 딱풀 정지 상태: 수평 이동 멈춤
+      player.vel.x = 0;
     } else {
-      const drag = player.grounded ? GROUND_FRICTION : AIR_DRAG;
-      player.vel.x = approach(player.vel.x, 0, drag * dt);
+      const accel = player.grounded ? GROUND_ACCEL : AIR_ACCEL;
+      const targetVx = input.moveX * MOVE_MAX_SPEED * speedMult;
+      if (input.moveX !== 0) {
+        // 빠른 속도(넉백 등)를 유지하면서도 같은 방향으로는 제한
+        const sameDir = Math.sign(player.vel.x) === input.moveX;
+        if (!sameDir || Math.abs(player.vel.x) < MOVE_MAX_SPEED * speedMult) {
+          player.vel.x = approach(player.vel.x, targetVx, accel * dt);
+        }
+      } else {
+        const drag = player.grounded ? GROUND_FRICTION : AIR_DRAG;
+        player.vel.x = approach(player.vel.x, 0, drag * dt);
+      }
     }
 
     // 아래 방향키 -> 원웨이 발판 하강 (메인 바닥은 무시하지 않음)
@@ -93,7 +116,7 @@ export function applyPlayerMovement(
     if (player.jumpBufferTimer > 0) {
       const canGroundJump = player.grounded || player.coyoteTimer > 0;
       if (canGroundJump) {
-        player.vel.y = JUMP_VELOCITY;
+        player.vel.y = JUMP_VELOCITY * speedMult;
         player.grounded = false;
         player.coyoteTimer = 0;
         player.jumpBufferTimer = 0;
@@ -102,7 +125,7 @@ export function applyPlayerMovement(
         player.squashY = 1.24;
         jumped = true;
       } else if (player.jumpsLeft > 0) {
-        player.vel.y = DOUBLE_JUMP_VELOCITY;
+        player.vel.y = DOUBLE_JUMP_VELOCITY * speedMult;
         player.grounded = false;
         player.jumpBufferTimer = 0;
         player.jumpsLeft -= 1;

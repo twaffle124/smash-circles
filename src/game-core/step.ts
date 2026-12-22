@@ -74,6 +74,12 @@ export function stepGame(
           player.giantTimer = 0;
           player.hitstunTimer = 0;
           player.slipTimer = 0;
+          player.slowTimer = 0;
+          player.umbrellaTimer = 0;
+          player.rootedTimer = 0;
+          player.bubbledTimer = 0;
+          player.glueImmuneTimer = 0;
+          player.balloonCharge = 0;
           player.weapon = null;
           player.item = null;
           player.jumpsLeft = 2;
