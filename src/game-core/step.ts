@@ -127,8 +127,10 @@ export function stepGame(
         kind: 'ko',
         x: player.pos.x,
         y: player.pos.y,
-        intensity: 2.0,
+        intensity: player.stocks === 0 ? 2.4 : 1.9,
         color: player.color,
+        playerName: player.name,
+        eliminated: player.stocks === 0,
       });
     } else {
       updatePlayerAnimState(player, dt);

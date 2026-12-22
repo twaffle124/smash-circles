@@ -181,6 +181,8 @@ export interface GameEvent {
   y: number;
   intensity?: number;
   color?: string;
+  playerName?: string;
+  eliminated?: boolean;
 }
 
 export interface GameState {

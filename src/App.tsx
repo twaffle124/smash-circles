@@ -226,6 +226,8 @@ export function App() {
           onCreateRoom={enterOnlineCreate}
           onJoinRoom={enterOnlineJoin}
           onSelectLocal={(mode) => {
+            setLocalSlots(['p1', 'p2']);
+            setReturnToLobby(false);
             setLocalMode(mode);
             setHud(null);
             setScreen('local');

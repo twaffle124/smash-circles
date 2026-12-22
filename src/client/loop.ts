@@ -202,9 +202,10 @@ export class GameController {
         if (this.state.events.length > 0) {
           this.renderer.effects.handleEvents(this.state.events);
           sfx.playEvents(this.state.events);
-          if (this.state.events.some((ev) => ev.kind === 'ko')) {
-            this.bannerText = 'KO';
-            this.bannerTimer = 0.7;
+          const elim = this.state.events.find((ev) => ev.kind === 'ko' && ev.eliminated);
+          if (elim) {
+            this.bannerText = `${elim.playerName || '플레이어'} 탈락!`;
+            this.bannerTimer = 1.2;
           }
         }
 

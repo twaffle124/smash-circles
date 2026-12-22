@@ -62,9 +62,18 @@ export function Hud({ hud, rttMs }: HudProps) {
               </div>
             </div>
 
-            <div className="smash-plate-percent" style={{ color: getPercentColor(p.percent) }}>
-              {p.percent}
-              <span className="smash-plate-unit">%</span>
+            <div
+              className="smash-plate-percent"
+              style={{ color: p.stocks <= 0 ? 'rgba(31,30,27,0.35)' : getPercentColor(p.percent) }}
+            >
+              {p.stocks <= 0 ? (
+                '-'
+              ) : (
+                <>
+                  {p.percent}
+                  <span className="smash-plate-unit">%</span>
+                </>
+              )}
             </div>
           </div>
         ))}
