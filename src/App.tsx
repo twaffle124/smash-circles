@@ -181,7 +181,6 @@ export function App() {
     setMySlot(null);
     setScreen('online_lobby');
     const t = ensureTransport();
-    t.connect();
     t.createRoom();
   };
 
@@ -192,7 +191,6 @@ export function App() {
     setMySlot(null);
     setScreen('online_lobby');
     const t = ensureTransport();
-    t.connect();
     t.joinRoom(code);
   };
 
